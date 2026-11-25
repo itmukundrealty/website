@@ -10,7 +10,8 @@ interface InsightHeroProps {
 }
 
 export default function InsightHero({ initialBlog }: InsightHeroProps = {}) {
-    const [latestBlog, setLatestBlog] = useState<Blog | null>(initialBlog || null);
+    const [fetchedBlog, setFetchedBlog] = useState<Blog | null>(null);
+    const latestBlog = initialBlog || fetchedBlog;
 
     useEffect(() => {
         if (initialBlog) return;
@@ -20,7 +21,7 @@ export default function InsightHero({ initialBlog }: InsightHeroProps = {}) {
             const sorted = data
                 .slice()
                 .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-            setLatestBlog(sorted[0]);
+            setFetchedBlog(sorted[0]);
         };
         getLatest();
     }, [initialBlog]);
@@ -74,10 +75,13 @@ export default function InsightHero({ initialBlog }: InsightHeroProps = {}) {
                         <div className="relative w-full aspect-[4/4.5] md:aspect-[4/4] max-w-[580px] ml-auto bg-gray-100">
                             {latestBlog?.imageUrl ? (
                                 <Image
-                                    width={500}
-                                    height={500}
+                                    width={580}
+                                    height={580}
                                     src={latestBlog.imageUrl}
                                     alt={latestBlog.title}
+                                    sizes="(max-width: 768px) 100vw, 580px"
+                                    quality={80}
+                                    priority
                                     className="w-full h-full object-cover absolute inset-0"
                                 />
                             ) : (
@@ -85,6 +89,8 @@ export default function InsightHero({ initialBlog }: InsightHeroProps = {}) {
                                     src="/images/InsightHero.png"
                                     alt="Speaker at Event"
                                     fill
+                                    sizes="(max-width: 768px) 100vw, 580px"
+                                    quality={80}
                                     className="object-cover"
                                     priority
                                 />

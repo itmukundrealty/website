@@ -39,7 +39,7 @@ const VideoItem = ({ image, video, isActive }: { image: string, video: string, i
     <div className="relative w-full h-full bg-gray-100">
       {!isPlaying ? (
         <>
-          <Image src={image} alt="Thumbnail" fill className="object-cover cursor-pointer" onClick={() => setIsPlaying(true)} priority />
+          <Image src={image} alt="Thumbnail" fill sizes="(max-width: 768px) 100vw, 85vw" quality={80} className="object-cover cursor-pointer" onClick={() => setIsPlaying(true)} priority />
           {/* Play Button Overlay */}
           <div
             onClick={() => setIsPlaying(true)}

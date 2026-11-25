@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { invalidateServerCache } from "@/lib/server-api";
 
 const REVALIDATION_SECRET = process.env.REVALIDATION_SECRET || "mukund_secret_reval_token_2026";
 
 async function handleRevalidation(req: NextRequest) {
     let secret = "";
-    let tags: string[] = [];
-    let paths: string[] = [];
+    const tags: string[] = [];
+    const paths: string[] = [];
 
     const url = new URL(req.url);
     const querySecret = url.searchParams.get("secret");
@@ -19,13 +20,13 @@ async function handleRevalidation(req: NextRequest) {
 
     if (req.method === "POST") {
         try {
-            const body = await req.json();
+            const body = (await req.json()) as Record<string, unknown> | null;
             if (body && typeof body === "object") {
-                if (body.secret) secret = body.secret;
-                if (body.tag && typeof body.tag === "string") tags.push(body.tag.trim());
-                if (Array.isArray(body.tags)) tags.push(...body.tags.map((t: any) => String(t).trim()));
-                if (body.path && typeof body.path === "string") paths.push(body.path.trim());
-                if (Array.isArray(body.paths)) paths.push(...body.paths.map((p: any) => String(p).trim()));
+                if (typeof body.secret === "string") secret = body.secret;
+                if (typeof body.tag === "string") tags.push(body.tag.trim());
+                if (Array.isArray(body.tags)) tags.push(...body.tags.map((t) => String(t).trim()));
+                if (typeof body.path === "string") paths.push(body.path.trim());
+                if (Array.isArray(body.paths)) paths.push(...body.paths.map((p) => String(p).trim()));
             }
         } catch {
             // Body was not JSON, fallback to query parameters
@@ -46,13 +47,21 @@ async function handleRevalidation(req: NextRequest) {
     const revalidatedTags: string[] = [];
     const revalidatedPaths: string[] = [];
 
-    // Deduplicate
-    const uniqueTags = Array.from(new Set(tags));
-    const uniquePaths = Array.from(new Set(paths));
+    const uniqueTags = Array.from(new Set(tags.filter(Boolean)));
+    const uniquePaths = Array.from(new Set(paths.filter(Boolean)));
+
+    let edgeCacheCleared: string[] = [];
+    if (uniqueTags.length > 0 || uniquePaths.length > 0) {
+        try {
+            edgeCacheCleared = await invalidateServerCache(uniqueTags, uniquePaths);
+        } catch (err) {
+            console.error("Failed to invalidate Cloudflare edge cache:", err);
+        }
+    }
 
     for (const tag of uniqueTags) {
         try {
-            (revalidateTag as any)(tag, { expire: 0 });
+            revalidateTag(tag, { expire: 0 });
             revalidatedTags.push(tag);
         } catch (err) {
             console.error(`Failed to revalidate tag '${tag}':`, err);
@@ -72,6 +81,7 @@ async function handleRevalidation(req: NextRequest) {
         revalidated: true,
         tags: revalidatedTags,
         paths: revalidatedPaths,
+        edgeCacheCleared,
         now: Date.now(),
     });
 }

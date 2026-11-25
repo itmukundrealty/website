@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -61,7 +61,7 @@ interface BlogDetailClientProps {
 
 export default function BlogDetailClient({ blog, relatedBlogs = [] }: BlogDetailClientProps) {
     const router = useRouter();
-    const [toc] = useState(() => (blog.content ? extractTocFromHtml(blog.content) : []));
+    const toc = useMemo(() => (blog.content ? extractTocFromHtml(blog.content) : []), [blog.content]);
 
     const displayDate = blog.date || blog.createdAt;
     const createdDate = new Date(displayDate);
@@ -160,6 +160,8 @@ export default function BlogDetailClient({ blog, relatedBlogs = [] }: BlogDetail
                                             src={blog.imageUrl}
                                             alt={blog.title}
                                             fill
+                                            sizes="(max-width: 1024px) 100vw, 420px"
+                                            quality={85}
                                             className="object-cover"
                                             priority
                                         />

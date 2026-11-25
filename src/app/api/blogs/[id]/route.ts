@@ -13,7 +13,9 @@ export async function GET(
         if (!blog) {
             return NextResponse.json({ error: "Blog not found" }, { status: 404 });
         }
-        return NextResponse.json(blog);
+        return NextResponse.json(blog, {
+            headers: { "Cache-Control": "no-store, max-age=0" },
+        });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

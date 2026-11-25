@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -10,24 +10,26 @@ interface CompanySectionProps {
 }
 
 export default function CompanySection({ initialAnnouncements }: CompanySectionProps = {}) {
-    const [announcements, setAnnouncements] = useState<Announcement[]>(
-        initialAnnouncements ? initialAnnouncements.slice(0, 3) : []
+    const hasInitial = Boolean(initialAnnouncements && initialAnnouncements.length > 0);
+    const [fetchedAnnouncements, setFetchedAnnouncements] = useState<Announcement[] | null>(null);
+    const announcements = useMemo(
+        () => (hasInitial ? initialAnnouncements!.slice(0, 3) : (fetchedAnnouncements || []).slice(0, 3)),
+        [hasInitial, initialAnnouncements, fetchedAnnouncements]
     );
-    const [loading, setLoading] = useState(!initialAnnouncements || initialAnnouncements.length === 0);
+    const loading = !hasInitial && fetchedAnnouncements === null;
 
     useEffect(() => {
-        if (initialAnnouncements && initialAnnouncements.length > 0) {
-            setLoading(false);
-            return;
-        }
+        if (hasInitial) return;
         const getAnnouncements = async () => {
-            const data = await fetchAnnouncements();
-            // Take the latest 3 announcements
-            setAnnouncements(data.slice(0, 3));
-            setLoading(false);
+            try {
+                const data = await fetchAnnouncements();
+                setFetchedAnnouncements(data.slice(0, 3));
+            } catch {
+                setFetchedAnnouncements([]);
+            }
         };
         getAnnouncements();
-    }, [initialAnnouncements]);
+    }, [hasInitial]);
 
     if (loading) {
         return (
@@ -82,9 +84,11 @@ export default function CompanySection({ initialAnnouncements }: CompanySectionP
                             </div>
                             <div className="relative w-full aspect-square mt-auto overflow-hidden">
                                 <Image
-                                    src={item.imageUrl || "/images/placeholder.jpg"}
+                                    src={item.imageUrl || `/images/LandingPageImg/insights/${(index % 2) + 1}.png`}
                                     alt={item.title}
                                     fill
+                                    sizes="(max-width: 768px) 100vw, 33vw"
+                                    quality={80}
                                     className="object-cover transition-transform duration-700 hover:scale-105"
                                 />
                             </div>

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from "next/image";
 import Link from "next/link";
@@ -11,55 +11,47 @@ interface InsightsSectionProps {
     initialBlogs?: Blog[];
 }
 
+function sortTopThreeBlogs(list: Blog[]): Blog[] {
+    return list
+        .slice()
+        .sort((a, b) => {
+            const timeA = new Date(a.date || a.createdAt || 0).getTime();
+            const timeB = new Date(b.date || b.createdAt || 0).getTime();
+            return timeB - timeA;
+        })
+        .slice(0, 3);
+}
+
 export default function InsightsSection({ initialBlogs }: InsightsSectionProps = {}) {
-    const [blogs, setBlogs] = useState<Blog[]>(() => {
-        if (initialBlogs && initialBlogs.length > 0) {
-            return initialBlogs
-                .slice()
-                .sort((a, b) => {
-                    const timeA = new Date(a.date || a.createdAt || 0).getTime();
-                    const timeB = new Date(b.date || b.createdAt || 0).getTime();
-                    return timeB - timeA;
-                })
-                .slice(0, 3);
-        }
-        return [];
-    });
-    const [isLoading, setIsLoading] = useState(!initialBlogs || initialBlogs.length === 0);
+    const hasInitial = Boolean(initialBlogs && initialBlogs.length > 0);
+    const [fetchedBlogs, setFetchedBlogs] = useState<Blog[] | null>(null);
+    const blogs = useMemo(
+        () => sortTopThreeBlogs(hasInitial ? initialBlogs! : (fetchedBlogs || [])),
+        [hasInitial, initialBlogs, fetchedBlogs]
+    );
+    const isLoading = !hasInitial && fetchedBlogs === null;
     const pathname = usePathname();
 
     const viewMoreHref = pathname === "/insight-lists" ? "/insights" : "/insight-lists";
 
     useEffect(() => {
-        if (initialBlogs && initialBlogs.length > 0) {
-            setIsLoading(false);
-            return;
-        }
+        if (hasInitial) return;
         let isMounted = true;
         const getBlogs = async () => {
             try {
                 const data = await fetchBlogs();
                 if (!isMounted) return;
-                // Sort by date or createdAt descending and take the latest 3
-                const sorted = data
-                    .slice()
-                    .sort((a, b) => {
-                        const timeA = new Date(a.date || a.createdAt || 0).getTime();
-                        const timeB = new Date(b.date || b.createdAt || 0).getTime();
-                        return timeB - timeA;
-                    });
-                setBlogs(sorted.slice(0, 3));
+                setFetchedBlogs(data);
             } catch (error) {
                 console.error("Error loading insights:", error);
-            } finally {
-                if (isMounted) setIsLoading(false);
+                if (isMounted) setFetchedBlogs([]);
             }
         };
         getBlogs();
         return () => {
             isMounted = false;
         };
-    }, [initialBlogs]);
+    }, [hasInitial]);
 
     if (!isLoading && blogs.length === 0) {
         return null;
@@ -142,6 +134,8 @@ export default function InsightsSection({ initialBlogs }: InsightsSectionProps =
                                             height={400}
                                             src={blog.imageUrl || `/images/LandingPageImg/insights/${(index % 2) + 1}.png`}
                                             alt={blog.title}
+                                            sizes="(max-width: 768px) 100vw, 33vw"
+                                            quality={80}
                                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                                         />
                                     </div>

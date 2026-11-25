@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
     try {
         const blogs = await getCachedBlogs();
-        return NextResponse.json(blogs);
+        return NextResponse.json(blogs, {
+            headers: { "Cache-Control": "no-store, max-age=0" },
+        });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

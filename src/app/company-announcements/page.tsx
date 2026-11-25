@@ -53,8 +53,11 @@ const CompanyAnnouncementsPage = async () => {
                                         <Image
                                             width={500}
                                             height={500}
-                                            src={item.imageUrl || "/images/placeholder.jpg"}
+                                            src={item.imageUrl || `/images/LandingPageImg/insights/${(index % 2) + 1}.png`}
                                             alt={item.title}
+                                            sizes="(max-width: 768px) 100vw, 33vw"
+                                            quality={80}
+                                            priority={index < 3}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />
                                     </div>

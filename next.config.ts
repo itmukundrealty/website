@@ -5,8 +5,18 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_GOOGLE_MAPS_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || "AIzaSyA_iuXcnTYRwre6wlxuk1BSrfOxrueOczs",
   },
   poweredByHeader: false,
+  experimental: {
+    staleTimes: {
+      dynamic: 0,
+      static: 30,
+    },
+  },
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 80, 85],
+    minimumCacheTTL: 86400,
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: "https",

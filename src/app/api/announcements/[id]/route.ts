@@ -13,7 +13,9 @@ export async function GET(
         if (!announcement) {
             return NextResponse.json({ error: "Announcement not found" }, { status: 404 });
         }
-        return NextResponse.json(announcement);
+        return NextResponse.json(announcement, {
+            headers: { "Cache-Control": "no-store, max-age=0" },
+        });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

@@ -139,6 +139,18 @@ export function extractYouTubeEmbedUrl(url: string): string {
     return trimmed;
 }
 
+export const DEFAULT_PLACEHOLDER_IMAGE = "https://placehold.co/500x500.png?text=No+Image";
+
+export function normalizeImageUrl(url?: string | null, fallback = ""): string {
+    if (!url || typeof url !== "string") return fallback;
+    const trimmed = url.trim();
+    if (!trimmed) return fallback;
+    if (trimmed === "https://placehold.co/500x500?text=No+Image") {
+        return DEFAULT_PLACEHOLDER_IMAGE;
+    }
+    return trimmed;
+}
+
 // Ensure this matches your CMS URL.
 // Set NEXT_PUBLIC_CMS_URL in .env.local for local development (e.g. http://localhost:3001)
 export const CMS_BASE_URL = process.env.NEXT_PUBLIC_CMS_URL || "https://cms-dashboard.mukund-reality.workers.dev";
@@ -166,7 +178,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
                     id: item.id,
                     name: item.name,
                     role: item.position || item.role || 'Team Member',
-                    img: item.imageUrl || item.img || 'https://placehold.co/500x500?text=No+Image',
+                    img: normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE),
                 }));
             }
         }
@@ -184,7 +196,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
                     id: docSnap.id,
                     name: item.name,
                     role: item.position || item.role || 'Team Member',
-                    img: item.imageUrl || item.img || 'https://placehold.co/500x500?text=No+Image',
+                    img: normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE),
                 });
             });
             return list;
@@ -215,7 +227,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
                         role: item.role || "",
                         iframeSrc: extractYouTubeEmbedUrl(item.iframeSrc || item.videoUrl || ""),
                         videoUrl: item.videoUrl || item.iframeSrc || "#",
-                        thumbnail: item.thumbnail || "",
+                        thumbnail: normalizeImageUrl(item.thumbnail),
                         order: typeof item.order === "number" ? item.order : parseInt(item.order, 10) || 0,
                     }))
                     .sort((a: Testimonial, b: Testimonial) => (a.order || 0) - (b.order || 0));
@@ -239,7 +251,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
                         role: data.role || "",
                         iframeSrc: extractYouTubeEmbedUrl(data.iframeSrc || data.videoUrl || ""),
                         videoUrl: data.videoUrl || data.iframeSrc || "#",
-                        thumbnail: data.thumbnail || "",
+                        thumbnail: normalizeImageUrl(data.thumbnail),
                         order: typeof data.order === "number" ? data.order : parseInt(data.order, 10) || 0,
                     });
                 }
@@ -258,7 +270,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
 
 export async function fetchBlogs(): Promise<Blog[]> {
     try {
-        const url = getEndpointUrl("/blogs");
+        const url = getEndpointUrl("/blogs?summary=1");
         const res = await fetch(url, {
             next: { tags: ["blogs", "insights"], revalidate: DEFAULT_ISR_REVALIDATE },
         });
@@ -266,7 +278,12 @@ export async function fetchBlogs(): Promise<Blog[]> {
         if (res.ok) {
             const data = await res.json();
             const blogs = (Array.isArray(data) ? data : data.data || []) as Blog[];
-            if (blogs.length > 0) return blogs;
+            if (blogs.length > 0) {
+                return blogs.map((b) => ({
+                    ...b,
+                    imageUrl: normalizeImageUrl(b.imageUrl),
+                }));
+            }
         }
     } catch (error) {
         console.warn('API fetch blogs failed, trying Firestore fallback:', error);
@@ -277,7 +294,18 @@ export async function fetchBlogs(): Promise<Blog[]> {
         if (!snapshot.empty) {
             const list: Blog[] = [];
             snapshot.forEach((docSnap) => {
-                list.push({ id: docSnap.id, ...(docSnap.data() as any) });
+                const d = docSnap.data() as any;
+                list.push({
+                    id: docSnap.id,
+                    title: d.title || "",
+                    summary: d.summary || "",
+                    content: "",
+                    imageUrl: normalizeImageUrl(d.imageUrl),
+                    date: d.date,
+                    createdAt: d.createdAt || "",
+                    source: d.source,
+                    customLinkUrl: d.customLinkUrl,
+                });
             });
             return list.sort((a, b) => {
                 const timeA = new Date(a.date || a.createdAt || 0).getTime();
@@ -300,7 +328,9 @@ export async function fetchBlogById(id: string): Promise<Blog | null> {
 
         if (res.ok) {
             const data = await res.json();
-            if (data && !data.error) return data as Blog;
+            if (data && !data.error) {
+                return { ...data, imageUrl: normalizeImageUrl(data.imageUrl) } as Blog;
+            }
         }
     } catch (error) {
         console.warn(`API fetch blog ${id} failed, trying Firestore fallback:`, error);
@@ -310,7 +340,8 @@ export async function fetchBlogById(id: string): Promise<Blog | null> {
         const docRef = doc(db, "blogs", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            return { id: docSnap.id, ...(docSnap.data() as any) };
+            const d = docSnap.data() as any;
+            return { id: docSnap.id, ...d, imageUrl: normalizeImageUrl(d.imageUrl) };
         }
     } catch (dbErr) {
         console.error(`Firestore blog ${id} query fallback error:`, dbErr);
@@ -320,7 +351,7 @@ export async function fetchBlogById(id: string): Promise<Blog | null> {
 
 export async function fetchAnnouncements(): Promise<Blog[]> {
     try {
-        const url = getEndpointUrl("/announcements");
+        const url = getEndpointUrl("/announcements?summary=1");
         const res = await fetch(url, {
             next: { tags: ["announcements"], revalidate: DEFAULT_ISR_REVALIDATE },
         });
@@ -328,7 +359,12 @@ export async function fetchAnnouncements(): Promise<Blog[]> {
         if (res.ok) {
             const data = await res.json();
             const items = (Array.isArray(data) ? data : data.data || []) as Blog[];
-            if (items.length > 0) return items;
+            if (items.length > 0) {
+                return items.map((item) => ({
+                    ...item,
+                    imageUrl: normalizeImageUrl(item.imageUrl),
+                }));
+            }
         }
     } catch (error) {
         console.warn('API fetch announcements failed, trying Firestore fallback:', error);
@@ -339,7 +375,18 @@ export async function fetchAnnouncements(): Promise<Blog[]> {
         if (!snapshot.empty) {
             const list: Blog[] = [];
             snapshot.forEach((docSnap) => {
-                list.push({ id: docSnap.id, ...(docSnap.data() as any) });
+                const d = docSnap.data() as any;
+                list.push({
+                    id: docSnap.id,
+                    title: d.title || "",
+                    summary: d.summary || "",
+                    content: "",
+                    imageUrl: normalizeImageUrl(d.imageUrl),
+                    date: d.date,
+                    createdAt: d.createdAt || "",
+                    source: d.source,
+                    customLinkUrl: d.customLinkUrl,
+                });
             });
             return list.sort((a, b) => {
                 const timeA = new Date(a.date || a.createdAt || 0).getTime();
@@ -362,7 +409,9 @@ export async function fetchAnnouncementById(id: string): Promise<Blog | null> {
 
         if (res.ok) {
             const data = await res.json();
-            if (data && !data.error) return data as Blog;
+            if (data && !data.error) {
+                return { ...data, imageUrl: normalizeImageUrl(data.imageUrl) } as Blog;
+            }
         }
     } catch (error) {
         console.warn(`API fetch announcement ${id} failed, trying Firestore fallback:`, error);
@@ -372,7 +421,8 @@ export async function fetchAnnouncementById(id: string): Promise<Blog | null> {
         const docRef = doc(db, "announcements", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            return { id: docSnap.id, ...(docSnap.data() as any) };
+            const d = docSnap.data() as any;
+            return { id: docSnap.id, ...d, imageUrl: normalizeImageUrl(d.imageUrl) };
         }
     } catch (dbErr) {
         console.error(`Firestore announcement ${id} query fallback error:`, dbErr);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -64,7 +64,10 @@ interface AnnouncementDetailClientProps {
 
 export default function AnnouncementDetailClient({ announcement }: AnnouncementDetailClientProps) {
     const router = useRouter();
-    const [toc] = useState(() => (announcement.content ? extractTocFromHtml(announcement.content) : []));
+    const toc = useMemo(
+        () => (announcement.content ? extractTocFromHtml(announcement.content) : []),
+        [announcement.content]
+    );
 
     const displayDate = announcement.date || announcement.createdAt;
     const createdDate = new Date(displayDate);
@@ -164,6 +167,8 @@ export default function AnnouncementDetailClient({ announcement }: AnnouncementD
                                             src={announcement.imageUrl}
                                             alt={announcement.title}
                                             fill
+                                            sizes="(max-width: 1024px) 100vw, 420px"
+                                            quality={85}
                                             className="object-cover"
                                             priority
                                         />

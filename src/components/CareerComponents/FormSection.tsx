@@ -134,22 +134,28 @@ interface FormSectionProps {
     initialJobs?: any[];
 }
 
+function buildJobOptions(jobs?: any[]): string[] {
+    const defaultOptions = ["General Application"];
+    if (jobs && jobs.length > 0) {
+        const titles = jobs.map((j) => j.heading || j.title).filter(Boolean);
+        return Array.from(new Set([...defaultOptions, ...titles]));
+    }
+    return defaultOptions;
+}
+
 export default function FormSection({ initialJobs }: FormSectionProps = {}) {
     const [fileName, setFileName] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitSuccess, setSubmitSuccess] = useState(false);
     const [submitError, setSubmitError] = useState("");
-    const [jobOptions, setJobOptions] = useState<string[]>(() => {
-        const defaultOptions = ["General Application"];
-        if (initialJobs && initialJobs.length > 0) {
-            const titles = initialJobs.map((j) => j.heading || j.title).filter(Boolean);
-            return Array.from(new Set([...defaultOptions, ...titles]));
-        }
-        return defaultOptions;
-    });
+    const hasInitialJobs = Boolean(initialJobs && initialJobs.length > 0);
+    const [fetchedJobOptions, setFetchedJobOptions] = useState<string[] | null>(null);
+    const jobOptions = hasInitialJobs
+        ? buildJobOptions(initialJobs)
+        : (fetchedJobOptions ?? ["General Application"]);
 
     useEffect(() => {
-        if (initialJobs && initialJobs.length > 0) return;
+        if (hasInitialJobs) return;
         const fetchJobs = async () => {
             try {
                 const q = query(collection(db, "careers"), where("isActive", "==", true));
@@ -162,7 +168,7 @@ export default function FormSection({ initialJobs }: FormSectionProps = {}) {
                     }
                 });
                 if (jobs.length > 0) {
-                    setJobOptions(Array.from(new Set(["General Application", ...jobs])));
+                    setFetchedJobOptions(Array.from(new Set(["General Application", ...jobs])));
                 }
             } catch (error) {
                 console.error("Error fetching jobs:", error);
@@ -170,7 +176,7 @@ export default function FormSection({ initialJobs }: FormSectionProps = {}) {
         };
 
         fetchJobs();
-    }, [initialJobs]);
+    }, [hasInitialJobs]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSubmitError("");

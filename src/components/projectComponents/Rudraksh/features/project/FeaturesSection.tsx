@@ -293,7 +293,15 @@ export default function FeaturesSection({
               {GALLERY_IMAGES.map((img, index) => (
                 <SwiperSlide key={index}>
                   <div className="relative w-full h-full rounded-sm overflow-hidden  transition-transform duration-700 hover:scale-[1.02]">
-                    <Image src={img} alt={`Project Gallery ${index + 1}`} fill className="object-cover" priority={index === 0} />
+                    <Image
+                      src={img}
+                      alt={`Project Gallery ${index + 1}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 85vw, 1100px"
+                      quality={80}
+                      className="object-cover"
+                      priority={index === 0}
+                    />
                     <div className="absolute inset-0 bg-black/5"></div>
                   </div>
                 </SwiperSlide>

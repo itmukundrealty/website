@@ -46,8 +46,11 @@ export default async function BlogListingPage() {
                                         <Image
                                             width={500}
                                             height={500}
-                                            src={blog.imageUrl || "/images/placeholder.jpg"}
+                                            src={blog.imageUrl || `/images/LandingPageImg/insights/${(index % 2) + 1}.png`}
                                             alt={blog.title}
+                                            sizes="(max-width: 768px) 100vw, 33vw"
+                                            quality={80}
+                                            priority={index < 3}
                                             className="w-full h-full object-fill hover:scale-105 transition-transform duration-500"
                                         />
                                     </div>

@@ -52,7 +52,7 @@ export default async function Home() {
       
       <ExperienceStandardSection initialTestimonials={testimonials} />
 
-      <InsightsSection initialBlogs={blogs} />
+      <InsightsSection initialBlogs={blogs.slice(0, 3)} />
  
       <CraftedForMomentsSection />
       <DesignedForMatters />

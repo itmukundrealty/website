@@ -17,8 +17,8 @@ export default async function InsightsPage() {
         <div>
             <Header />
             <InsightHero initialBlog={blogs[0] || null} />
-            <InsightsSection initialBlogs={blogs} />
-            <CompanySection initialAnnouncements={announcements} />
+            <InsightsSection initialBlogs={blogs.slice(0, 3)} />
+            <CompanySection initialAnnouncements={announcements.slice(0, 3)} />
             <Footer />
         </div>
     );

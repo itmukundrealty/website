@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperClass } from 'swiper';
@@ -29,8 +29,11 @@ interface ExperienceStandardSectionProps {
 }
 
 export default function ExperienceStandardSection({ initialTestimonials }: ExperienceStandardSectionProps = {}) {
-    const [testimonials, setTestimonials] = useState<Testimonial[]>(
-        initialTestimonials && initialTestimonials.length > 0 ? initialTestimonials : DEFAULT_TESTIMONIALS
+    const hasInitial = Boolean(initialTestimonials && initialTestimonials.length > 0);
+    const [fetchedTestimonials, setFetchedTestimonials] = useState<Testimonial[] | null>(null);
+    const testimonials = useMemo(
+        () => (hasInitial ? initialTestimonials! : (fetchedTestimonials ?? DEFAULT_TESTIMONIALS)),
+        [hasInitial, initialTestimonials, fetchedTestimonials]
     );
     const [activeIndex, setActiveIndex] = useState(0);
     const [swiperRef, setSwiperRef] = useState<SwiperClass | null>(null);
@@ -220,11 +223,11 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
 
     // Load testimonials from CMS / Firestore dynamically
     useEffect(() => {
-        if (initialTestimonials && initialTestimonials.length > 0) return;
+        if (hasInitial) return;
         let isMounted = true;
         fetchTestimonials().then((data) => {
             if (isMounted && data && data.length > 0) {
-                setTestimonials(data);
+                setFetchedTestimonials(data);
             }
         }).catch((err) => {
             console.error("Error loading testimonials in ExperienceStandardSection:", err);
@@ -233,7 +236,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
         return () => {
             isMounted = false;
         };
-    }, [initialTestimonials]);
+    }, [hasInitial]);
 
     const paginationDots = (
         <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8 justify-center md:justify-start mt-4">

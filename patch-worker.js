@@ -32,6 +32,104 @@ for (const filePath of filesToPatch) {
   }
 }
 
+// Harden Cloudflare /_next/image handling:
+// 1. Add Cache-Control for non-immutable remote images (e.g. Firebase Storage)
+// 2. Guard env.IMAGES against >19MB inputs or quota errors with raw stream fallback
+const imagesJsPath = path.join(__dirname, ".open-next/cloudflare/images.js");
+if (fs.existsSync(imagesJsPath)) {
+  let imgContent = fs.readFileSync(imagesJsPath, "utf8");
+  let imgModified = false;
+
+  const cacheTarget = `  if (imageResponseFlags.immutable) {
+    response.headers.set("Cache-Control", "public, max-age=315360000, immutable");
+  }`;
+  const cacheReplacement = `  if (imageResponseFlags.immutable) {
+    response.headers.set("Cache-Control", "public, max-age=315360000, immutable");
+  } else {
+    response.headers.set("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000");
+  }`;
+  if (imgContent.includes(cacheTarget)) {
+    imgContent = imgContent.replace(cacheTarget, cacheReplacement);
+    imgModified = true;
+  }
+
+  const transformTarget = `    const outputFormat = parseResult.format ?? contentType;
+    const imageSource = env.IMAGES.input(imageStream);
+    const imageTransformationResult = await imageSource.transform({
+      width: parseResult.width,
+      fit: "scale-down"
+    }).output({
+      quality: parseResult.quality,
+      format: outputFormat
+    });
+    const outputImageStream = imageTransformationResult.image();
+    const response2 = createImageResponse(outputImageStream, imageTransformationResult.contentType(), {
+      immutable
+    });
+    return response2;`;
+  const transformReplacement = `    const upstreamSize = Number(imageResponse.headers.get("content-length") || 0);
+    if (upstreamSize > 19 * 1024 * 1024) {
+      return createImageResponse(imageStream, contentType, { immutable });
+    }
+    const outputFormat = parseResult.format ?? contentType;
+    const [transformStream, fallbackStream] = imageStream.tee();
+    try {
+      const imageSource = env.IMAGES.input(transformStream);
+      const imageTransformationResult = await imageSource.transform({
+        width: parseResult.width,
+        fit: "scale-down"
+      }).output({
+        quality: parseResult.quality,
+        format: outputFormat
+      });
+      await fallbackStream.cancel().catch(() => {});
+      const outputImageStream = imageTransformationResult.image();
+      return createImageResponse(outputImageStream, imageTransformationResult.contentType(), {
+        immutable
+      });
+    } catch (imgErr) {
+      warn("IMAGES transform failed, returning original image:", imgErr);
+      await transformStream.cancel().catch(() => {});
+      return createImageResponse(fallbackStream, contentType, { immutable });
+    }`;
+  if (imgContent.includes(transformTarget)) {
+    imgContent = imgContent.replace(transformTarget, transformReplacement);
+    imgModified = true;
+  }
+
+  if (imgModified) {
+    fs.writeFileSync(imagesJsPath, imgContent, "utf8");
+    console.log("[patch-worker] Hardened .open-next/cloudflare/images.js with Cache-Control and safe fallback");
+  }
+}
+
+// Wrap /_next/image in worker.js with Cloudflare Edge Cache (caches.default)
+const workerJsPath = path.join(__dirname, ".open-next/worker.js");
+if (fs.existsSync(workerJsPath)) {
+  let workerContent = fs.readFileSync(workerJsPath, "utf8");
+  const imgRouteTarget = `return await handleImageRequest(url, request.headers, env);`;
+  const imgRouteReplacement = `const cfCache = typeof caches !== "undefined" ? caches.default : null;
+                if (cfCache && request.method === "GET") {
+                    const accept = request.headers.get("Accept") || "";
+                    const fmt = accept.includes("image/avif") ? "avif" : accept.includes("image/webp") ? "webp" : "orig";
+                    const cacheUrl = new URL(url.href);
+                    cacheUrl.searchParams.set("_fmt", fmt);
+                    const cachedImg = await cfCache.match(cacheUrl.toString());
+                    if (cachedImg) return cachedImg;
+                    const imgRes = await handleImageRequest(url, request.headers, env);
+                    if (imgRes.ok) {
+                        ctx.waitUntil(cfCache.put(cacheUrl.toString(), imgRes.clone()).catch(() => {}));
+                    }
+                    return imgRes;
+                }
+                return await handleImageRequest(url, request.headers, env);`;
+  if (workerContent.includes(imgRouteTarget) && !workerContent.includes("cfCache.match(cacheUrl.toString())")) {
+    workerContent = workerContent.replace(imgRouteTarget, imgRouteReplacement);
+    fs.writeFileSync(workerJsPath, workerContent, "utf8");
+    console.log("[patch-worker] Added Cloudflare Edge Cache for /_next/image in worker.js");
+  }
+}
+
 // Ensure _headers is present in .open-next/assets for Cloudflare static caching
 const headersSrc = path.join(__dirname, "public/_headers");
 const headersDest = path.join(__dirname, ".open-next/assets/_headers");
@@ -39,4 +137,3 @@ if (fs.existsSync(headersSrc) && fs.existsSync(path.dirname(headersDest))) {
   fs.copyFileSync(headersSrc, headersDest);
   console.log("[patch-worker] Copied public/_headers to .open-next/assets/_headers");
 }
-

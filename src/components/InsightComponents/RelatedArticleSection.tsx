@@ -11,26 +11,27 @@ interface RelatedArticleSectionProps {
 }
 
 export default function RelatedArticleSection({ currentBlogId, initialArticles }: RelatedArticleSectionProps) {
-    const [articles, setArticles] = useState<Blog[]>(initialArticles || []);
-    const [loading, setLoading] = useState(!initialArticles || initialArticles.length === 0);
+    const hasInitial = Boolean(initialArticles && initialArticles.length > 0);
+    const [fetchedArticles, setFetchedArticles] = useState<Blog[] | null>(null);
+    const articles = hasInitial ? initialArticles! : (fetchedArticles || []);
+    const loading = !hasInitial && fetchedArticles === null;
 
     useEffect(() => {
-        if (initialArticles && initialArticles.length > 0) {
-            setLoading(false);
-            return;
-        }
+        if (hasInitial) return;
         const getRelated = async () => {
-            const all = await fetchBlogs();
-            // Sort newest first, exclude current blog, take top 2
-            const related = all
-                .filter((b) => b.id !== currentBlogId)
-                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                .slice(0, 2);
-            setArticles(related);
-            setLoading(false);
+            try {
+                const all = await fetchBlogs();
+                const related = all
+                    .filter((b) => b.id !== currentBlogId)
+                    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                    .slice(0, 2);
+                setFetchedArticles(related);
+            } catch {
+                setFetchedArticles([]);
+            }
         };
         getRelated();
-    }, [currentBlogId, initialArticles]);
+    }, [currentBlogId, hasInitial]);
 
     return (
         <section className="bg-white pt-24 pb-16 md:pt-3 md:pb-12 font-host">
@@ -56,9 +57,11 @@ export default function RelatedArticleSection({ currentBlogId, initialArticles }
                                 <div key={article.id} className="flex flex-col group">
                                     <div className="relative aspect-[1.4/1] w-full mb-10 overflow-hidden">
                                         <Image
-                                            src={article.imageUrl || "/images/placeholder.jpg"}
+                                            src={article.imageUrl || "/images/LandingPageImg/insights/1.png"}
                                             alt={article.title}
                                             fill
+                                            sizes="(max-width: 768px) 100vw, 40vw"
+                                            quality={80}
                                             className="object-cover transition-transform duration-700 group-hover:scale-105"
                                         />
                                     </div>

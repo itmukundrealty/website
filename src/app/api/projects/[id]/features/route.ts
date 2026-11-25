@@ -10,7 +10,9 @@ export async function GET(
     try {
         const { id } = await params;
         const images = await getCachedProjectFeatures(id);
-        return NextResponse.json(images);
+        return NextResponse.json(images, {
+            headers: { "Cache-Control": "no-store, max-age=0" },
+        });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
