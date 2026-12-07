@@ -333,7 +333,7 @@ export default function Footer({ blogTitle }: FooterProps = {}) {
                                     rel="noopener noreferrer"
                                     className="hover:text-[#009FE3] transition-colors underline-offset-2 hover:underline"
                                 >
-                                    Megamind Advertising Private Limited
+                                    Megamind Studios
                                 </a>
                             </p>
                         </div>
