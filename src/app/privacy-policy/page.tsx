@@ -2,6 +2,9 @@ import React from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
+import { PAGE_METADATA } from "@/lib/seo";
+
+export const metadata = PAGE_METADATA.privacyPolicy;
 
 const PrivacyPolicy = () => {
     return (

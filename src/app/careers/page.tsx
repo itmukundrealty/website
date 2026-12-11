@@ -5,8 +5,10 @@ import FormSection from "@/components/CareerComponents/FormSection";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { getJobs } from "@/data/jobs";
+import { PAGE_METADATA } from "@/lib/seo";
 
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.careers;
 
 export default async function page() {
     const jobs = await getJobs();

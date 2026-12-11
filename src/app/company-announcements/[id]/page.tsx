@@ -1,11 +1,34 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getCachedAnnouncementById } from "@/lib/server-api";
 import AnnouncementDetailClient from "@/components/common/AnnouncementDetailClient";
+import { createPageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+    const { id } = await params;
+    const announcement = await getCachedAnnouncementById(id);
+
+    if (!announcement) {
+        return createPageMetadata({
+            path: `/company-announcements/${id}`,
+            title: "Announcement Not Found | Mukund MGM Realty",
+            description: "This company announcement is no longer available.",
+            robots: { index: false, follow: false },
+        });
+    }
+
+    return createPageMetadata({
+        path: `/company-announcements/${id}`,
+        title: `${announcement.title} | Mukund MGM Realty`,
+        description: announcement.summary.replace(/\s+/g, " ").trim().slice(0, 160),
+        image: announcement.imageUrl || undefined,
+    });
+}
 
 interface AnnouncementDetailPageProps {
     params: Promise<{ id: string }>;

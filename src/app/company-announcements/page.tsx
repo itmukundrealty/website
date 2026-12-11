@@ -6,8 +6,10 @@ import BackButton from "@/components/common/BackButton";
 import { Blog as Announcement } from "@/lib/api";
 import { getCachedAnnouncements } from "@/lib/server-api";
 import Image from "next/image";
+import { PAGE_METADATA } from "@/lib/seo";
 
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.announcements;
 
 const CompanyAnnouncementsPage = async () => {
     const announcements: Announcement[] = await getCachedAnnouncements();
@@ -57,7 +59,7 @@ const CompanyAnnouncementsPage = async () => {
                                             alt={item.title}
                                             sizes="(max-width: 768px) 100vw, 33vw"
                                             quality={80}
-                                            priority={index < 3}
+                                            loading="lazy"
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />
                                     </div>

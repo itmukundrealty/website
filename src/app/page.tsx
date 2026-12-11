@@ -9,6 +9,7 @@ import Script from "next/script";
 import InsightsSection from "@/components/sections/InsightsSection";
 import NewLandingHero from "@/components/sections/NewLandingHero";
 import { getCachedBlogs, getCachedTestimonials } from "@/lib/server-api";
+import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -21,7 +22,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
     "name": "Mukund Realty",
-    "url": "https://mukundrealty.vercel.app/",
+    "url": SITE_URL,
     "description": "Mangalore-based real estate developer offering luxury and affordable residential and commercial projects.",
     "address": {
       "@type": "PostalAddress",

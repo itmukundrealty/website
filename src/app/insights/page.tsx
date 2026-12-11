@@ -5,8 +5,10 @@ import Footer from "@/components/layout/Footer";
 import { Blog } from "@/lib/api";
 import { getCachedBlogs } from "@/lib/server-api";
 import Image from "next/image";
+import { PAGE_METADATA } from "@/lib/seo";
 
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.insights;
 
 export default async function BlogListingPage() {
     const blogs: Blog[] = await getCachedBlogs();
@@ -50,7 +52,7 @@ export default async function BlogListingPage() {
                                             alt={blog.title}
                                             sizes="(max-width: 768px) 100vw, 33vw"
                                             quality={80}
-                                            priority={index < 3}
+                                            loading="lazy"
                                             className="w-full h-full object-fill hover:scale-105 transition-transform duration-500"
                                         />
                                     </div>

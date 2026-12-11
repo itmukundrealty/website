@@ -1,4 +1,7 @@
+import { PAGE_METADATA } from "@/lib/seo";
+
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.evanna;
 // import MapSection from "@/components/contact/MapSection";
 import NewHeader from "@/components/projectComponents/Rudraksh/features/NewHeader";
 import AmenitiesSection from "@/components/projectComponents/Rudraksh/features/project/AmenitiesSection";

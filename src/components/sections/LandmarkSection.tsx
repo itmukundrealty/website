@@ -59,7 +59,7 @@ const LandmarkCard = ({ title, location, description1, description2, desktopSrc,
                             src={desktopSrc}
                             alt={title}
                             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                            priority={i === 0}
+                            loading="lazy"
                         />
                     </div>
                     <div className="block md:hidden absolute inset-0 w-full h-full">
@@ -68,7 +68,7 @@ const LandmarkCard = ({ title, location, description1, description2, desktopSrc,
                             src={mobileSrc}
                             alt={title}
                             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                            priority={i === 0}
+                            loading="lazy"
                         />
                     </div>
                 </div>

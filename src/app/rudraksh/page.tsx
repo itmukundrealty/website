@@ -12,6 +12,7 @@ import { FLOOR_PATHS_VIEWBOX, HERO_MARKERS } from "@/utils/floorMapRudraksh.js";
 import { floorData } from "@/utils/floorMapRudraksh.js";
 import { FLOOR_PATHS } from "@/utils/floorMapRudraksh.js";
 import localFont from "next/font/local";
+import { PAGE_METADATA } from "@/lib/seo";
 
 const playfair = localFont({
   src: "../../../public/fonts/PlayfairDisplay-VariableFont_wght.ttf",
@@ -187,51 +188,7 @@ const AMENITIES_DATA = [
   },
 ];
 
-export const metadata = {
-  title: "Rudraksh by Mukund MGM Realty | Luxury Apartments in Mangalore",
-  description:
-    "Rudraksh by Mukund MGM Realty offers thoughtfully designed luxury 2, 3 & 4 BHK apartments in Mangalore, combining modern amenities, elegant design, and premium living comfort.",
-
-  keywords: [
-    "Rudraksh Mukund MGM Realty",
-    "Luxury Apartments Mangalore",
-    "2 3 4 BHK Mangalore",
-    "Mukund Realty Projects",
-    "Flats in Mangalore",
-    "Premium Apartments Karnataka",
-    "Real Estate Mangalore",
-  ],
-
-  authors: [{ name: "Mukund MGM Realty" }],
-  creator: "Mukund MGM Realty",
-  publisher: "Mukund MGM Realty",
-
-  openGraph: {
-    title: "Rudraksh | Luxury Living by Mukund MGM Realty",
-    description: "Premium residential apartments in Mangalore offering modern amenities, elegant architecture, and high-quality living experience.",
-    url: "https://www.mukundmgmrealty.com/",
-    siteName: "Rudraksh by Mukund MGM Realty",
-    images: [
-      {
-        url: "/og-images/rudraksh-og.png",
-        width: 1200,
-        height: 630,
-        alt: "Rudraksh by Mukund MGM Realty",
-      },
-    ],
-    locale: "en_IN",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Rudraksh – Luxury Apartments Mangalore",
-    description: "Explore luxury 2, 3 & 4 BHK homes by Mukund MGM Realty designed for comfort, lifestyle, and modern living.",
-    images: ["/og-images/rudraksh-og.png"],
-  },
-
-  metadataBase: new URL("https://www.mukundmgmrealty.com/rudraksh"),
-};
+export const metadata = PAGE_METADATA.rudraksh;
 
 export const revalidate = 3600;
 

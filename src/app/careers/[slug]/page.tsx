@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { getJobs } from '@/data/jobs';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -6,8 +7,30 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import FormSection from '@/components/CareerComponents/FormSection';
 import ApplyNowWrapper from '@/components/CareerComponents/ApplyNowWrapper';
+import { createPageMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const jobs = await getJobs();
+    const job = jobs.find((item) => item.slug === slug);
+
+    if (!job) {
+        return createPageMetadata({
+            path: `/careers/${slug}`,
+            title: "Career Opportunity | Mukund MGM Realty",
+            description: "This career opportunity is no longer available.",
+            robots: { index: false, follow: false },
+        });
+    }
+
+    return createPageMetadata({
+        path: `/careers/${slug}`,
+        title: `${job.title} | Careers at Mukund MGM Realty`,
+        description: job.description.replace(/\s+/g, " ").trim().slice(0, 160),
+    });
+}
 
 export default async function JobDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;

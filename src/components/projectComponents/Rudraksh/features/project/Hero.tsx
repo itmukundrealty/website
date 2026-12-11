@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { getImageProps } from "next/image";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -59,6 +60,18 @@ export function ProjectHero({
   const pathname = usePathname();
   const currentPath = pathname?.split("/")[1] || "";
   const { openFloorPlanModal } = useFloorPlanModal();
+  const { props: { srcSet: desktopHeroSrcSet } } = getImageProps({
+    src: heroImageDesktop,
+    alt: "Mukund Realty Project",
+    fill: true,
+    sizes: "100vw",
+  });
+  const { props: { srcSet: mobileHeroSrcSet, ...mobileHeroImageProps } } = getImageProps({
+    src: heroImageMobile,
+    alt: "Mukund Realty Project Mobile",
+    fill: true,
+    sizes: "100vw",
+  });
 
   const handleDownload = (e?: React.MouseEvent) => {
     if (e) {
@@ -152,24 +165,21 @@ export function ProjectHero({
       <OrientationLock />
       {/* 2. BACKGROUND LAYER: Full height */}
       <div className="relative w-full h-full z-0">
-        <div className="hidden md:block w-full h-full relative">
-          {/* 3. Use fill and object-cover to cover the 100vh area */}
-          <Image
-            src={isZoomedOut ? heroImageDesktop : heroImageDesktop}
+        <picture className="absolute inset-0 block">
+          <source media="(min-width: 768px)" srcSet={desktopHeroSrcSet} />
+          <source media="(max-width: 767px)" srcSet={mobileHeroSrcSet} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            {...mobileHeroImageProps}
             alt="Mukund Realty Project"
-            fill
-            className="object-cover transition-all duration-1000"
-            priority
+            className="h-full w-full object-cover object-bottom transition-all duration-1000 md:object-center"
+            fetchPriority="high"
           />
-          {/* Desktop Gradient Overlay: Left to Center */}
-          <div className="absolute inset-0 bg-gradient-to-l from-black/30 via-black/20 to-transparent pointer-events-none z-0" />
-        </div>
-        <div className="block md:hidden w-full h-full relative">
-          {/* Mobile image also covers */}
-          <Image src={heroImageMobile} alt="Mukund Realty Project Mobile" fill className="object-cover object-bottom" priority />
-          {/* Mobile Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 z-0" />
-        </div>
+        </picture>
+        {/* Desktop Gradient Overlay: Left to Center */}
+        <div className="absolute inset-0 bg-gradient-to-l from-black/30 via-black/20 to-transparent pointer-events-none z-0 hidden md:block" />
+        {/* Mobile Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 z-0 md:hidden" />
       </div>
 
       {/* Mobile Hero Content Overlay */}

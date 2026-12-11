@@ -9,8 +9,10 @@ import QuoteBanner from '@/components/aboutComponents/QuoteBanner';
 import TeamGroupSection from '@/components/aboutComponents/TeamGroupSection';
 import MetricSection from '@/components/aboutComponents/MetricSection';
 import { getCachedTeamMembers } from '@/lib/server-api';
+import { PAGE_METADATA } from '@/lib/seo';
 
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.about;
 
 export default async function ShapingPage() {
     const teamMembers = await getCachedTeamMembers().catch(() => []);

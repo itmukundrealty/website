@@ -300,7 +300,7 @@ export default function FeaturesSection({
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 85vw, 1100px"
                       quality={80}
                       className="object-cover"
-                      priority={index === 0}
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-black/5"></div>
                   </div>

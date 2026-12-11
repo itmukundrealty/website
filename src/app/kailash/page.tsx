@@ -1,4 +1,7 @@
+import { PAGE_METADATA } from "@/lib/seo";
+
 export const revalidate = 3600;
+export const metadata = PAGE_METADATA.kailash;
 // import MapSection from "@/components/contact/MapSection";
 import Script from "next/script";
 import NewHeader from "@/components/projectComponents/Rudraksh/features/NewHeader";

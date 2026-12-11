@@ -3,7 +3,9 @@ import PhilosophySection from "@/components/aboutComponents/PhilosophySection";
 // import FutureSection from "@/components/FutureComponents/FutureSection";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { PAGE_METADATA } from "@/lib/seo";
 
+export const metadata = PAGE_METADATA.future;
 
 
 

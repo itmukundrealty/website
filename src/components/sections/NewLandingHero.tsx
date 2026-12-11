@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,6 +41,19 @@ const slides = [
 
 export default function NewLandingHero() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const currentSlide = slides[currentIndex];
+  const { props: { srcSet: desktopSrcSet } } = getImageProps({
+    src: currentSlide.image,
+    alt: "Hero Background",
+    fill: true,
+    sizes: "100vw",
+  });
+  const { props: { srcSet: mobileSrcSet, ...mobileImageProps } } = getImageProps({
+    src: currentSlide.mobileImage,
+    alt: "Hero Background Mobile",
+    fill: true,
+    sizes: "100vw",
+  });
 
   // Auto-advance every 6 seconds
   useEffect(() => {
@@ -61,26 +74,17 @@ export default function NewLandingHero() {
           transition={{ duration: 1, ease: "easeInOut" }}
           className="absolute inset-0 w-full h-full"
         >
-          {/* Desktop Background Image */}
-          <div className="hidden md:block absolute inset-0 w-full h-full">
-            <Image
-              src={slides[currentIndex].image}
+          <picture className="absolute inset-0 block">
+            <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
+            <source media="(max-width: 767px)" srcSet={mobileSrcSet} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              {...mobileImageProps}
               alt="Hero Background"
-              fill
-              className="object-cover object-center"
-              priority
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
             />
-          </div>
-          {/* Mobile Background Image */}
-          <div className="block md:hidden absolute inset-0 w-full h-full">
-            <Image
-              src={slides[currentIndex].mobileImage}
-              alt="Hero Background Mobile"
-              fill
-              className="object-cover object-center"
-              priority
-            />
-          </div>
+          </picture>
           {/* Gradient Overlays */}
           <div className="block md:hidden absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent pointer-events-none z-[1]" />
           <div className="absolute top-0 inset-0 bg-gradient-to-b from-black/60 via-black/20 h-[50vh] to-transparent" />

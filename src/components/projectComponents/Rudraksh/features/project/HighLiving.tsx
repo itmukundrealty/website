@@ -204,7 +204,7 @@ export default function ProjectHighLiving({ data, accentColor = "#0097DC" }: Pro
                                 fill
                                 sizes="50vw"
                                 className="object-cover"
-                                priority={index === 0}
+                                loading="lazy"
                             />
                         </div>
                     ))}

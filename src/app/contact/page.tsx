@@ -3,6 +3,9 @@ import MapSection from "@/components/contact/MapSection";
 import FaqSection from "@/components/contact/FaqSection";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { PAGE_METADATA } from "@/lib/seo";
+
+export const metadata = PAGE_METADATA.contact;
 
 const CONTACT_FAQS = [
     {

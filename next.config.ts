@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
       static: 30,
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "mukundmgmrealty.com",
+          },
+        ],
+        destination: "https://www.mukundmgmrealty.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 80, 85],
