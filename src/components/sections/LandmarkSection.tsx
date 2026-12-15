@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useTransform, motion, useScroll, MotionValue } from "framer-motion";
+import { useTransform, motion, useScroll, MotionValue, useInView } from "framer-motion";
 import { useRef, useState, useEffect, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -24,6 +24,7 @@ interface LandmarkCardProps {
 
 const LandmarkCard = ({ title, location, description1, description2, desktopSrc, mobileSrc, i, progress, range, targetScale, link }: LandmarkCardProps) => {
     const container = useRef(null);
+    const nearCard = useInView(container, { once: true, margin: "550px 0px" });
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
@@ -54,22 +55,22 @@ const LandmarkCard = ({ title, location, description1, description2, desktopSrc,
                 */}
                 <div className="relative md:absolute md:inset-0 w-full h-[200px] md:h-full z-0">
                     <div className="hidden md:block absolute inset-0 w-full h-full">
-                        <Image
+                        {nearCard && <Image
                             fill
                             src={desktopSrc}
                             alt={title}
                             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
-                        />
+                        />}
                     </div>
                     <div className="block md:hidden absolute inset-0 w-full h-full">
-                        <Image
+                        {nearCard && <Image
                             fill
                             src={mobileSrc}
                             alt={title}
                             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
-                        />
+                        />}
                     </div>
                 </div>
 

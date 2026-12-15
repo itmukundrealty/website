@@ -12,12 +12,16 @@ import localFont from "next/font/local";
 import { PAGE_METADATA } from "@/lib/seo";
 
 const playfair = localFont({
-  src: "../../../public/fonts/PlayfairDisplay-VariableFont_wght.woff2",
+  src: "../../../public/fonts/PlayfairDisplay-VariableFont_wght-latin.woff2",
+  adjustFontFallback: false,
+  fallback: ["PlayfairDisplayExtended"],
   variable: "--font-playfair",
 });
 
 const montserrat = localFont({
-  src: "../../../public/fonts/Montserrat-VariableFont_wght.woff2",
+  src: "../../../public/fonts/Montserrat-VariableFont_wght-latin.woff2",
+  adjustFontFallback: false,
+  fallback: ["MontserratExtended"],
   variable: "--font-montserrat",
 });
 

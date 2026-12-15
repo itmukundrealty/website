@@ -13,7 +13,13 @@ export async function projectDocument(request, ctx, buildId, render, cache) {
 
   const key = new Request(origin + "/rudraksh?__build=" + buildId);
   const hit = await cache.match(key).catch(() => undefined);
-  if (hit) return hit;
+  if (hit) {
+    // Cloudflare may rewrite max-age on cache entries. Always revalidate the
+    // browser copy so returning visitors get the current deployment.
+    const document = new Response(hit.body, hit);
+    document.headers.set("Cache-Control", "no-cache, must-revalidate");
+    return document;
+  }
 
   const response = await render();
   const policy = response.headers.get("cache-control") || "";

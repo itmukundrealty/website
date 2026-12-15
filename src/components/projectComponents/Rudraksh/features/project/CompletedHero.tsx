@@ -104,7 +104,7 @@ export function CompletedHero({
             {/* 1. BACKGROUND LAYER */}
             <div className="absolute inset-0 z-0">
                 <picture className="block w-full h-full">
-                    <source media="(min-width: 1024px)" srcSet={desktop.srcSet || desktop.src} sizes="100vw" />
+                    <source media="(min-width: 1440px)" srcSet={desktop.srcSet || desktop.src} sizes="100vw" />
                     <img
                         {...mobile}
                         alt="Hero Background"

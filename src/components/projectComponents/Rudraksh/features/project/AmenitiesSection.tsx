@@ -6,7 +6,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { Navigation, Autoplay, EffectFade } from "swiper/modules";
 import { ArrowUpRight, ChevronRight, ChevronLeft } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 
 // Import Swiper styles
 import "swiper/css";
@@ -63,6 +63,8 @@ export default function AmenitiesSection({
   const finalLink = projectLink === "/project-enquire" && projectKey ? `/project-enquire?project=${projectKey}` : projectLink;
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const nearAmenities = useInView(sectionRef, { once: true, margin: "700px 0px" });
   const desktopSwiperRef = useRef<SwiperInstance>(null);
   const mobileSwiperRef = useRef<SwiperInstance>(null);
 
@@ -97,7 +99,7 @@ export default function AmenitiesSection({
   const currentAmenity = data[activeIndex] || data[0];
 
   return (
-    <section id="amenities" className={`relative font-host overflow-hidden  md:min-h-[100vh] flex flex-col`} style={{ backgroundColor: bgAccentColor }}>
+    <section ref={sectionRef} id="amenities" className={`relative font-host overflow-hidden  md:min-h-[100vh] flex flex-col`} style={{ backgroundColor: bgAccentColor }}>
       {/* --- Desktop Flush Image --- */}
       <div className="hidden md:block md:absolute md:right-0 md:top-0 md:w-1/2 md:h-full z-0">
         <Swiper
@@ -115,7 +117,7 @@ export default function AmenitiesSection({
           {data.map((item) => (
             <SwiperSlide key={item.id}>
               <div className="relative w-full h-full">
-                <Image src={item.image} alt={item.label} fill sizes="50vw" className="object-cover" loading="lazy" />
+                {nearAmenities && <Image src={item.image} alt={item.label} fill sizes="50vw" className="object-cover" loading="lazy" />}
                 <div className="absolute inset-0 bg-black/5"></div>
               </div>
             </SwiperSlide>
@@ -201,7 +203,7 @@ export default function AmenitiesSection({
                   {data.map((item) => (
                     <SwiperSlide key={item.id}>
                       <div className="relative w-full h-full">
-                        <Image src={item.image} alt={item.label} fill sizes="100vw" className="object-cover" loading="lazy" />
+                        {nearAmenities && <Image src={item.image} alt={item.label} fill sizes="100vw" className="object-cover" loading="lazy" />}
                       </div>
                     </SwiperSlide>
                   ))}

@@ -83,3 +83,15 @@ body {
 .hero-fade-in { animation: hero-background 1s ease-in-out backwards; }
 .hero-text-in { animation: hero-heading 600ms ease-out backwards; }
 .project-title-in { animation: project-heading 800ms ease-out 500ms backwards; }
+
+/* Keep the full fonts available for text outside the first-load Latin files. */
+@font-face {
+  font-family: MontserratExtended;
+  src: url("/fonts/Montserrat-VariableFont_wght.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: PlayfairDisplayExtended;
+  src: url("/fonts/PlayfairDisplay-VariableFont_wght.woff2") format("woff2");
+  font-display: swap;
+}

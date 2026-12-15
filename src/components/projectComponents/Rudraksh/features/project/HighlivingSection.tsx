@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -75,6 +75,7 @@ export default function HighlivingSection({
   btnAccentColor = "#0097DC"
 }: HighlivingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const nearVideos = useInView(sectionRef, { once: true, margin: "600px 0px" });
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
 
   const pathname = usePathname();
@@ -183,12 +184,12 @@ export default function HighlivingSection({
               >
                 {videos.map((vid, idx) => (
                   <SwiperSlide key={idx} className="w-full h-full">
-                    <VideoItem
+                    {nearVideos && <VideoItem
                       image={images[idx] || images[0]}
                       video={vid}
                       isPlaying={playingIndex === idx}
                       setIsPlaying={(playing) => setPlayingIndex(playing ? idx : null)}
-                    />
+                    />}
                   </SwiperSlide>
                 ))}
               </Swiper>
