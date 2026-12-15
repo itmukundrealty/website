@@ -1,9 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { getCachedAnnouncementById } from "@/lib/server-api";
+import { notFound } from "next/navigation";
+import { articleDescription, canonicalAnnouncementId } from "@/lib/article-seo";
+import { getCachedAnnouncementById, getCachedAnnouncements } from "@/lib/server-api";
 import AnnouncementDetailClient from "@/components/common/AnnouncementDetailClient";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -22,10 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
         });
     }
 
+    const published = await getCachedAnnouncements();
+    const canonicalId = canonicalAnnouncementId(announcement, published);
     return createPageMetadata({
-        path: `/company-announcements/${id}`,
+        path: `/company-announcements/${canonicalId}`,
         title: `${announcement.title} | Mukund MGM Realty`,
-        description: announcement.summary.replace(/\s+/g, " ").trim().slice(0, 160),
+        description: articleDescription(announcement),
         image: announcement.imageUrl || undefined,
     });
 }
@@ -39,16 +40,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementDet
     const announcement = await getCachedAnnouncementById(id);
 
     if (!announcement) {
-        return (
-            <div className="bg-white min-h-screen">
-                <Header />
-                <div className="flex flex-col justify-center items-center h-[70vh]">
-                    <h1 className="text-3xl text-[#505153] mb-4">Announcement not found</h1>
-                    <Link href="/company-announcements" className="text-[#0097DC] hover:underline">Back to Announcements</Link>
-                </div>
-                <Footer />
-            </div>
-        );
+        notFound();
     }
 
     return <AnnouncementDetailClient announcement={announcement} />;

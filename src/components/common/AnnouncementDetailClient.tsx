@@ -1,5 +1,7 @@
 "use client";
 
+import { addHeadingIds } from "@/utils/articleHeadings";
+import { articleLink } from "@/lib/article-seo";
 import React, { useMemo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -39,17 +41,6 @@ function extractTocFromHtml(html: string): { id: string; title: string; level: n
     return items;
 }
 
-function addHeadingIds(html: string, toc: { id: string; title: string; level: number }[]): string {
-    let tocIndex = 0;
-    return html.replace(/<(h[1-4])([^>]*)>([\s\S]*?)<\/\1>/gi, (fullMatch, tag, attrs, inner) => {
-        const title = inner.replace(/<[^>]*>/g, '').trim();
-        if (!title || tocIndex >= toc.length) return fullMatch;
-        const cleanAttrs = attrs.replace(/\s*id="[^"]*"/gi, '');
-        const id = toc[tocIndex++].id;
-        return `<${tag}${cleanAttrs} id="${id}">${inner}</${tag}>`;
-    });
-}
-
 const sanitizeUnlayerHtml = (html: string): string => {
     return html
         .replace(/(<[^>]+style\s*=\s*["'][^"']*)max-width\s*:\s*[^;;"']+;?\s*/gi, '$1')
@@ -64,6 +55,7 @@ interface AnnouncementDetailClientProps {
 
 export default function AnnouncementDetailClient({ announcement }: AnnouncementDetailClientProps) {
     const router = useRouter();
+    const sourceUrl = articleLink(announcement);
     const toc = useMemo(
         () => (announcement.content ? extractTocFromHtml(announcement.content) : []),
         [announcement.content]
@@ -115,12 +107,12 @@ export default function AnnouncementDetailClient({ announcement }: AnnouncementD
                             <span className="text-[15px] font-medium text-[#2d2d2d]">
                                 {formattedDate}
                             </span>
-                            {announcement.customLinkUrl && (
+                            {sourceUrl && (
                                 <div className="transition-shadow mx-4">
                                     <h3 className="text-[16px] font-semibold text-[#2D2D2D]">
                                         Source Link : <span className="text-[#0097DC] font-medium cursor-pointer hover:text-[#0097DC]/60">
                                             <a
-                                                href={announcement.customLinkUrl}
+                                                href={sourceUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-[#0097DC] hover:text-[#0097DC]/60 font-medium rounded-sm transition-colors"
@@ -221,7 +213,7 @@ export default function AnnouncementDetailClient({ announcement }: AnnouncementD
                     color: #505153;
                     font-weight: 300;
                 }
-                .announcement-content h1 {
+                .announcement-content h2[data-article-heading] {
                     font-size: 32px;
                     color: #2d2d2d;
                     margin-top: 2.5rem;

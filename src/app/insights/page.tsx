@@ -19,9 +19,9 @@ export default async function BlogListingPage() {
 
             <section className="mx-auto py-16 px-6 md:px-12 lg:px-20 xl:px-54 font-sans bg-white">
                 {/* Heading */}
-                <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl leading-tight font-normal text-gray-900 mb-14 tracking-tight mt-20">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl leading-tight font-normal text-gray-900 mb-14 tracking-tight mt-20">
                     Insights
-                </h2>
+                </h1>
 
                 {/* Grid Container */}
                 {blogs.length > 0 ? (

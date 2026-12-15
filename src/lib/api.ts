@@ -1,6 +1,3 @@
-import { db } from "./firebase";
-import { collection, getDocs, doc, getDoc } from "firebase/firestore";
-
 export interface TeamMember {
     id: string; // CMS uses string IDs (Firebase)
     name: string;
@@ -194,6 +191,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
     }
 
     try {
+        const { db, collection, getDocs } = await import("./firebase");
         const snapshot = await getDocs(collection(db, "team"));
         if (!snapshot.empty) {
             const list: TeamMember[] = [];
@@ -246,6 +244,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
 
     // 2. Direct Firestore query fallback
     try {
+        const { db, collection, getDocs } = await import("./firebase");
         const snapshot = await getDocs(collection(db, "testimonials"));
         if (!snapshot.empty) {
             const list: Testimonial[] = [];
@@ -297,6 +296,7 @@ export async function fetchBlogs(): Promise<Blog[]> {
     }
 
     try {
+        const { db, collection, getDocs } = await import("./firebase");
         const snapshot = await getDocs(collection(db, "blogs"));
         if (!snapshot.empty) {
             const list: Blog[] = [];
@@ -344,6 +344,7 @@ export async function fetchBlogById(id: string): Promise<Blog | null> {
     }
 
     try {
+        const { db, doc, getDoc } = await import("./firebase");
         const docRef = doc(db, "blogs", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
@@ -378,6 +379,7 @@ export async function fetchAnnouncements(): Promise<Blog[]> {
     }
 
     try {
+        const { db, collection, getDocs } = await import("./firebase");
         const snapshot = await getDocs(collection(db, "announcements"));
         if (!snapshot.empty) {
             const list: Blog[] = [];
@@ -425,6 +427,7 @@ export async function fetchAnnouncementById(id: string): Promise<Blog | null> {
     }
 
     try {
+        const { db, doc, getDoc } = await import("./firebase");
         const docRef = doc(db, "announcements", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {

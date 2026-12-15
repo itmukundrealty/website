@@ -204,12 +204,13 @@ export function ProjectHero({
       {/* 2. BACKGROUND LAYER: Full height */}
       <div className="relative w-full h-full z-0">
         <picture className="absolute inset-0 block">
-          <source media="(min-width: 768px)" srcSet={desktopHeroSrcSet} />
-          <source media="(max-width: 767px)" srcSet={mobileHeroSrcSet} />
+          <source media="(min-width: 768px)" srcSet={desktopHeroSrcSet} sizes="100vw" />
+          <source media="(max-width: 767px)" srcSet={mobileHeroSrcSet} sizes="100vw" />
           <img
             {...mobileHeroImageProps}
             alt="Mukund Realty Project"
             className="h-full w-full object-cover object-bottom transition-all duration-1000 md:object-center"
+            loading="eager"
             fetchPriority="high"
           />
         </picture>
@@ -222,11 +223,7 @@ export function ProjectHero({
       {/* Mobile Hero Content Overlay */}
       <div className="absolute inset-0 z-10 flex md:hidden flex-col justify-between px-6 py-16 pointer-events-none">
         {/* Top: Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="text-center w-full mt-12"
+        <div className="project-title-in text-center w-full mt-12"
         >
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl text-white tracking-tight font-medium leading-tight">
@@ -238,7 +235,7 @@ export function ProjectHero({
               </h2>
             )}
           </div>
-        </motion.div>
+        </div>
 
         {/* Bottom: Buttons */}
         <motion.div
@@ -271,7 +268,7 @@ export function ProjectHero({
               <ArrowUpRight className="w-5 h-5" />
             </Link>
           )}
-          <Link href={finalLink} className="w-full">
+          <Link prefetch={false} href={finalLink} className="w-full">
             <button
               className="w-full text-white py-4 font-bold uppercase tracking-wide flex items-center justify-center gap-2 text-sm shadow-lg hover:opacity-90 transition-opacity bg-[var(--btn-accent)]"
               style={{ "--btn-accent": btnAccentColor || "#0097DC" } as React.CSSProperties}
@@ -295,7 +292,7 @@ export function ProjectHero({
           transition={{ duration: 0.4 }}
           className="text-right mt-20 md:mt-28 xl:mt-40 flex flex-col items-end"
         >
-          <h1 className="text-5xl text-white tracking-tight font-medium mb-4 md:text-6xl">{exploreTitle}</h1>
+          <h2 aria-level={1} className="text-5xl text-white tracking-tight font-medium mb-4 md:text-6xl">{exploreTitle}</h2>
           <h2 className="text-5xl text-white tracking-tight font-thin md:text-4xl">{exploreSubtitle}</h2>
 
           {/* DESKTOP BUTTONS */}
@@ -323,7 +320,7 @@ export function ProjectHero({
                 <ArrowUpRight size={18} />
               </Link>
             )}
-            <Link
+            <Link prefetch={false}
               href={finalLink}
               className="bg-[var(--btn-accent)] hover:opacity-90 text-white px-6 py-4.5 text-sm font-medium tracking-wide transition-all duration-300 uppercase flex items-center gap-2"
               style={{ "--btn-accent": btnAccentColor || "#0097DC" } as React.CSSProperties}
@@ -684,7 +681,7 @@ export function ProjectHero({
             {/* LEFT PANEL: The "Expanded" part (Accent Color) */}
             <div className="w-full md:w-[50%] text-white px-8 md:px-12 py-5 flex flex-col justify-between relative" style={{ backgroundColor: accentColor }}>
               <div className="mb-8 mt-1">
-                <Link href="/" className="flex items-center z-50 relative">
+                <Link prefetch={false} href="/" className="flex items-center z-50 relative">
                   <div className="relative w-48 h-12 md:w-56 md:h-14 transition-opacity duration-300">
                     <Image src={logo} alt="Mukund Realty" fill className="object-contain" priority />
                   </div>
@@ -709,9 +706,9 @@ export function ProjectHero({
                   <div className="space-y-6">
                     <div>
                       <p className="text-lg font-light opacity-90">{currentFloor?.title}</p>
-                      <h1 className="text-3xl md:text-4xl md:text-6xl font-normal leading-tight tracking-tight">
+                      <h2 className="text-3xl md:text-4xl md:text-6xl font-normal leading-tight tracking-tight">
                         {currentUnit?.details.number}
-                      </h1>
+                      </h2>
                     </div>
 
                     <ul className="space-y-2 text-lg font-light opacity-90">
@@ -741,7 +738,7 @@ export function ProjectHero({
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                    <Link href={finalLink} className="w-full sm:w-auto">
+                    <Link prefetch={false} href={finalLink} className="w-full sm:w-auto">
                       <button
                         className="bg-white flex items-center gap-2 px-8 py-3 font-semibold text-sm hover:bg-gray-100 transition-colors w-full"
                         style={{ color: accentColor }}
@@ -865,7 +862,7 @@ const ProjectHeader = ({
           Menu
         </button>
 
-        <Link href={projectLink}>
+        <Link prefetch={false} href={projectLink}>
           <button
             className="text-white px-6 py-2.5 text-sm font-semibold tracking-wide transition-all duration-300 uppercase flex items-center gap-2"
             style={{ backgroundColor: accentColor }}

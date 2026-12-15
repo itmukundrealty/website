@@ -19,6 +19,7 @@ export default function page() {
              <Header/>
 
                 <MissionStatement
+                    heading="h1"
                     text={
                         <>
                             We&apos;re not building just any team.{' '} <br />

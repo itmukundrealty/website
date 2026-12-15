@@ -41,6 +41,7 @@ const slides = [
 
 export default function NewLandingHero() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [firstSlide, setFirstSlide] = useState(true);
   const currentSlide = slides[currentIndex];
   const { props: { srcSet: desktopSrcSet } } = getImageProps({
     src: currentSlide.image,
@@ -58,6 +59,7 @@ export default function NewLandingHero() {
   // Auto-advance every 6 seconds
   useEffect(() => {
     const timer = setInterval(() => {
+      setFirstSlide(false);
       setCurrentIndex((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(timer);
@@ -65,22 +67,23 @@ export default function NewLandingHero() {
 
   return (
     <section className="relative w-full h-screen min-h-[700px] flex items-end justify-start overflow-hidden bg-black">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={currentIndex}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
-          className="absolute inset-0 w-full h-full"
+          className={firstSlide ? "hero-fade-in absolute inset-0 w-full h-full" : "absolute inset-0 w-full h-full"}
         >
           <picture className="absolute inset-0 block">
-            <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
-            <source media="(max-width: 767px)" srcSet={mobileSrcSet} />
+            <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="100vw" />
+            <source media="(max-width: 767px)" srcSet={mobileSrcSet} sizes="100vw" />
             <img
               {...mobileImageProps}
               alt="Hero Background"
               className="h-full w-full object-cover object-center"
+              loading="eager"
               fetchPriority="high"
             />
           </picture>
@@ -93,9 +96,10 @@ export default function NewLandingHero() {
       <div className="relative z-10 w-full mx-auto px-6 md:px-12 md:px-20 pb-12 md:pb-12 flex flex-col h-full justify-between pt-32 md:pt-40">
         {/* Top Section: Heading, Subheading */}
         <div className="w-full md:max-w-[60%]">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={currentIndex}
+              className={firstSlide ? "hero-text-in" : undefined}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
@@ -112,12 +116,12 @@ export default function NewLandingHero() {
 
           {/* Buttons for Desktop */}
           <div className="hidden md:flex flex-wrap items-center gap-4">
-            <Link href={`/project-enquire?project=${slides[currentIndex].projectSlug}`}>
+            <Link prefetch={false} href={`/project-enquire?project=${slides[currentIndex].projectSlug}`}>
               <button className="bg-[#0097DC] hover:bg-[#0085C0] transition-colors text-white text-[15px] font-medium px-8 py-[14px] flex items-center justify-center min-w-[160px]">
                 Enquire Now
               </button>
             </Link>
-            <Link href={slides[currentIndex].href}>
+            <Link prefetch={false} href={slides[currentIndex].href}>
               <button className="bg-white hover:bg-gray-50 transition-colors text-[#0097DC] text-[15px] font-medium px-6 py-[14px] flex items-center justify-center gap-2 min-w-[160px] group">
                 <ArrowUpRight className="w-[18px] h-[18px] mb-[1px] group-hover:rotate-45 transition-all duration-300 ease-in-out" strokeWidth={2.5} />
                 View Project
@@ -131,12 +135,12 @@ export default function NewLandingHero() {
           <div className="flex flex-col gap-6">
             {/* Buttons for Mobile */}
             <div className="flex md:hidden flex-col gap-3 w-full mb-2">
-              <Link href={`/project-enquire?project=${slides[currentIndex].projectSlug}`} className="w-full">
+              <Link prefetch={false} href={`/project-enquire?project=${slides[currentIndex].projectSlug}`} className="w-full">
                 <button className="w-full bg-[#0097DC] text-white text-[16px] font-medium py-[16px] flex items-center justify-center">
                   Enquire Now
                 </button>
               </Link>
-              <Link href={slides[currentIndex].href} className="w-full">
+              <Link prefetch={false} href={slides[currentIndex].href} className="w-full">
                 <button className="w-full bg-white text-[#0097DC] text-[16px] font-medium py-[16px] flex items-center justify-center">
                   View Project
                 </button>
@@ -159,7 +163,7 @@ export default function NewLandingHero() {
               {slides.map((_, index) => (
                 <button 
                     key={index}
-                    onClick={() => setCurrentIndex(index)}
+                    onClick={() => { setFirstSlide(false); setCurrentIndex(index); }}
                     className={`relative h-[4px] transition-all duration-500 ease-in-out before:absolute before:-inset-y-4 before:inset-x-0 before:content-[''] ${index === currentIndex ? "w-16 bg-white" : "w-12 bg-white/30 hover:bg-white/50"}`} 
                     aria-label={`Go to slide ${index + 1}`}
                 />

@@ -87,7 +87,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
         <div className=" mx-auto px-6 md:px-12 md:px-20 flex justify-between items-center bg-transparent">
 
           {/* Logo Section */}
-          <Link href="/" className="z-50 relative">
+          <Link prefetch={false} href="/" className="z-50 relative">
             <div className="relative w-32 md:w-36 md:w-40 h-auto aspect-[3/1]">
               <Image width={500} height={500} src={isScrolled ? "/icons/logo.svg" : (isLight ? "/logo/whiteLogo.svg" : "/icons/logo.svg")} alt="Mukund Realty" className="object-contain w-full h-full" />
             </div>
@@ -95,7 +95,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-12 xl:gap-16">
-            <Link href="/about" className={` hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>About</Link>
+            <Link prefetch={false} href="/about" className={` hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>About</Link>
 
             {/* Desktop Ongoing Projects Dropdown */}
             <div
@@ -103,7 +103,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
               onMouseEnter={() => setHoveredDropdown('ongoing')}
               onMouseLeave={() => setHoveredDropdown(null)}
             >
-              <Link href="/projects?type=ongoing" className={`flex items-center gap-1 group-hover:text-[#0097DC] text-[16px] font-normal tracking-wide transition-colors duration-300 ${activeProject?.type === 'ongoing' ? "text-[#0097DC]" : (isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]'))}`}>
+              <Link prefetch={false} href="/projects?type=ongoing" className={`flex items-center gap-1 group-hover:text-[#0097DC] text-[16px] font-normal tracking-wide transition-colors duration-300 ${activeProject?.type === 'ongoing' ? "text-[#0097DC]" : (isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]'))}`}>
                 Ongoing Projects <ChevronDown size={14} className={`transition-transform duration-300 text-[#0097DC] ${hoveredDropdown === 'ongoing' ? 'rotate-180' : ''}`} />
               </Link>
               <AnimatePresence>
@@ -125,7 +125,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.05 }}
                           >
-                            <Link href={p.href} className="flex gap-4 py-2 px-3 rounded-lg hover:bg-gray-50 transition-all group/item">
+                            <Link prefetch={false} href={p.href} className="flex gap-4 py-2 px-3 rounded-lg hover:bg-gray-50 transition-all group/item">
                               {/* <div className="relative w-16 h-16 rounded overflow-hidden shadow-sm shrink-0 border border-gray-100">
                                             <Image src={p.image} alt={p.name} fill className="object-cover transition-transform duration-500 group-hover/item:scale-110" />
                                         </div> */}
@@ -149,7 +149,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
               onMouseEnter={() => setHoveredDropdown('completed')}
               onMouseLeave={() => setHoveredDropdown(null)}
             >
-              <Link href="/projects?type=completed" className={`flex items-center gap-1 group-hover:text-[#0097DC] text-[16px] font-normal tracking-wide transition-colors duration-300 ${activeProject?.type === 'completed' ? "text-[#0097DC]" : (isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]'))}`}>
+              <Link prefetch={false} href="/projects?type=completed" className={`flex items-center gap-1 group-hover:text-[#0097DC] text-[16px] font-normal tracking-wide transition-colors duration-300 ${activeProject?.type === 'completed' ? "text-[#0097DC]" : (isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]'))}`}>
                 Completed Projects <ChevronDown size={14} className={`transition-transform duration-300 text-[#0097DC] ${hoveredDropdown === 'completed' ? 'rotate-180' : ''}`} />
               </Link>
               <AnimatePresence>
@@ -172,7 +172,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: idx * 0.02 }}
                             >
-                              <Link
+                              <Link prefetch={false}
                                 href={p.href}
                                 className={`flex items-center gap-2 group/comp text-[14px] font-medium transition-all duration-300 py-1.5 px-3 rounded-lg hover:bg-gray-50 ${isActive ? "text-[#0097DC] bg-blue-50/50" : "text-gray-600 hover:text-[#0097DC]"}`}
                               >
@@ -189,10 +189,10 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
               </AnimatePresence>
             </div>
 
-            <Link href="/insight-lists" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Insights</Link>
-            <Link href="/careers" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Careers</Link>
+            <Link prefetch={false} href="/insight-lists" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Insights</Link>
+            <Link prefetch={false} href="/careers" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Careers</Link>
 
-            <Link href="/contact" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Contact</Link>
+            <Link prefetch={false} href="/contact" className={`hover:text-[#0097DC] text-lg font-light tracking-wide transition-colors duration-300 ${isScrolled ? 'text-[#505153]' : (isLight ? 'text-white' : 'text-[#505153]')}`}>Contact</Link>
           </nav>
 
           {/* Mobile Toggle */}
@@ -233,7 +233,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
               <div className="flex flex-col space-y-0">
 
                 {/* About */}
-                <Link
+                <Link prefetch={false}
                   href="/about"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="text-[22px] text-[#505153] font-light py-5 border-b border-gray-100 flex justify-between items-center group"
@@ -244,7 +244,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                 {/* Ongoing Projects Mobile Accordion */}
                 <div className="border-b border-gray-100">
                   <div className={`w-full flex justify-between items-center text-[22px] font-light py-5 ${activeProject?.type === 'ongoing' ? "text-[#0097DC]" : "text-[#505153]"}`}>
-                    <Link href="/projects?type=ongoing" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Link prefetch={false} href="/projects?type=ongoing" onClick={() => setIsMobileMenuOpen(false)}>
                       Ongoing Projects
                     </Link>
                     <button
@@ -272,7 +272,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                             {PROJECTS.ongoing.map(p => {
                               const isActive = pathname === p.href;
                               return (
-                                <Link
+                                <Link prefetch={false}
                                   key={p.name}
                                   href={p.href}
                                   onClick={() => setIsMobileMenuOpen(false)}
@@ -292,7 +292,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                 {/* Completed Projects Mobile Accordion */}
                 <div className="border-b border-gray-100">
                   <div className={`w-full flex justify-between items-center text-[22px] font-light py-5 ${activeProject?.type === 'completed' ? "text-[#0097DC]" : "text-[#505153]"}`}>
-                    <Link href="/projects?type=completed" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Link prefetch={false} href="/projects?type=completed" onClick={() => setIsMobileMenuOpen(false)}>
                       Completed Projects
                     </Link>
                     <button
@@ -320,7 +320,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                             {PROJECTS.completed.map(p => {
                               const isActive = pathname === p.href;
                               return (
-                                <Link
+                                <Link prefetch={false}
                                   key={p.name}
                                   href={p.href}
                                   onClick={() => setIsMobileMenuOpen(false)}
@@ -338,14 +338,14 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                 </div>
 
                 {/* Insights */}
-                <Link
+                <Link prefetch={false}
                   href="/insight-lists"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="text-[22px] text-[#505153] font-light py-5 border-b border-gray-100 flex justify-between items-center"
                 >
                   Insights
                 </Link>
-  <Link
+  <Link prefetch={false}
                   href="/careers"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="text-[22px] text-[#505153] font-light py-5 border-b border-gray-100 flex justify-between items-center"
@@ -353,7 +353,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
                   Careers
                 </Link>
                 {/* Contact */}
-                <Link
+                <Link prefetch={false}
                   href="/contact"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="text-[22px] text-[#505153] font-light py-5 border-b border-gray-100 flex justify-between items-center"

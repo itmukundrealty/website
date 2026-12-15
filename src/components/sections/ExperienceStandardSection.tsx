@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import type { YouTubePlayer } from "@/types/youtube";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperClass } from 'swiper';
@@ -36,6 +36,8 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
         () => (hasInitial ? initialTestimonials! : (fetchedTestimonials ?? DEFAULT_TESTIMONIALS)),
         [hasInitial, initialTestimonials, fetchedTestimonials]
     );
+    const sectionRef = useRef<HTMLElement>(null);
+    const nearVideos = useInView(sectionRef, { once: true, margin: "900px 0px" });
     const [activeIndex, setActiveIndex] = useState(0);
     const [swiperRef, setSwiperRef] = useState<SwiperClass | null>(null);
     const swiperInstanceRef = useRef<SwiperClass | null>(null);
@@ -82,9 +84,8 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
             if (
-                typeof event.origin === 'string' &&
-                !event.origin.includes('youtube.com') &&
-                !event.origin.includes('youtube-nocookie.com')
+                event.origin !== 'https://www.youtube.com' &&
+                event.origin !== 'https://www.youtube-nocookie.com'
             ) {
                 return;
             }
@@ -144,6 +145,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
 
     // Load YouTube IFrame API and hook into players for official event delivery
     useEffect(() => {
+        if (!nearVideos) return;
         if (typeof window !== 'undefined' && !window.YT) {
             const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
             if (!existingScript) {
@@ -188,7 +190,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
                 initPlayers();
             };
         }
-    }, [testimonials, onVideoStateChange]);
+    }, [nearVideos, testimonials, onVideoStateChange]);
 
     // Detect click into iframe via window blur for instantaneous pause before buffering
     useEffect(() => {
@@ -293,7 +295,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
     );
 
     return (
-        <section className="md:py-24 bg-white relative overflow-hidden font-sans ">
+        <section ref={sectionRef} className="md:py-24 bg-white relative overflow-hidden font-sans ">
             {/* --- Background SVG Lines --- */}
             <div className="absolute inset-0 z-0 pointer-events-none">
                 {/* Top center dots */}
@@ -384,7 +386,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
                                     <div className="flex flex-col gap-6">
                                         {/* Video/Image Container - NOW IFRAME */}
                                         <div className="relative h-[30vh] md:h-[55vh] w-full overflow-hidden bg-gray-100 group">
-                                            <iframe
+                                            {nearVideos && <iframe
                                                 ref={(el) => {
                                                     if (el) {
                                                         iframeRefs.current.set(item.id, el);
@@ -408,7 +410,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
                                                         );
                                                     } catch {}
                                                 }}
-                                            />
+                                            />}
                                         </div>
 
                                         {/* Text Content */}

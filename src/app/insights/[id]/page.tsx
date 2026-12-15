@@ -1,8 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import { notFound } from "next/navigation";
+import { articleDescription, articleLink } from "@/lib/article-seo";
 import { getCachedBlogById, getCachedBlogs } from "@/lib/server-api";
 import BlogDetailClient from "@/components/InsightComponents/BlogDetailClient";
 import { createPageMetadata } from "@/lib/seo";
@@ -22,10 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
         });
     }
 
+    const source = articleLink(blog);
+    const publisher = source ? new URL(source).hostname.replace(/^www\./, "") : "";
     return createPageMetadata({
         path: `/insights/${id}`,
-        title: `${blog.title} | Mukund MGM Realty Insights`,
-        description: blog.summary.replace(/\s+/g, " ").trim().slice(0, 160),
+        title: [blog.title.trim(), publisher, "Mukund MGM Realty Insights"].filter(Boolean).join(" | "),
+        description: articleDescription(blog),
         image: blog.imageUrl || undefined,
     });
 }
@@ -39,16 +40,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     const blog = await getCachedBlogById(id);
 
     if (!blog) {
-        return (
-            <div className="bg-white min-h-screen">
-                <Header />
-                <div className="flex flex-col justify-center items-center h-[70vh]">
-                    <h1 className="text-3xl text-[#505153] mb-4">Blog not found</h1>
-                    <Link href="/insights" className="text-[#0097DC] hover:underline">Back to Blogs</Link>
-                </div>
-                <Footer />
-            </div>
-        );
+        notFound();
     }
 
     const allBlogs = await getCachedBlogs().catch(() => []);

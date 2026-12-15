@@ -115,7 +115,7 @@ export default function AmenitiesSection({
           {data.map((item) => (
             <SwiperSlide key={item.id}>
               <div className="relative w-full h-full">
-                <Image src={item.image} alt={item.label} fill sizes="50vw" className="object-cover" priority />
+                <Image src={item.image} alt={item.label} fill sizes="50vw" className="object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-black/5"></div>
               </div>
             </SwiperSlide>
@@ -201,7 +201,7 @@ export default function AmenitiesSection({
                   {data.map((item) => (
                     <SwiperSlide key={item.id}>
                       <div className="relative w-full h-full">
-                        <Image src={item.image} alt={item.label} fill sizes="100vw" className="object-cover" priority />
+                        <Image src={item.image} alt={item.label} fill sizes="100vw" className="object-cover" loading="lazy" />
                       </div>
                     </SwiperSlide>
                   ))}

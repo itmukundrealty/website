@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { motion } from "framer-motion";
 
 import { ReactNode } from "react";
@@ -33,6 +33,12 @@ export function CompletedHero({
     projectName,
     view360Url,
 }: CompletedHeroProps) {
+    const { props: desktop } = getImageProps({
+        src: desktopImage, alt: "Hero Background", fill: true, sizes: "100vw",
+    });
+    const { props: mobile } = getImageProps({
+        src: mobileImage, alt: "Hero Background Mobile", fill: true, sizes: "100vw",
+    });
     const desktopStyles = {
         topRight: {
             container: "lg:items-start lg:justify-end",
@@ -97,38 +103,23 @@ export function CompletedHero({
         <section className="relative h-[100vh] w-full overflow-hidden bg-black">
             {/* 1. BACKGROUND LAYER */}
             <div className="absolute inset-0 z-0">
-                {/* Desktop image */}
-                <div className="hidden lg:block h-full w-full">
-                    <Image
-                        src={desktopImage}
+                <picture className="block w-full h-full">
+                    <source media="(min-width: 1024px)" srcSet={desktop.srcSet || desktop.src} sizes="100vw" />
+                    <img
+                        {...mobile}
                         alt="Hero Background"
-                        fill
-                        className="object-cover transition-all duration-1000"
-                        priority
+                        className="object-cover object-bottom lg:object-center lg:transition-all lg:duration-1000"
+                        loading="eager"
+                        fetchPriority="high"
                     />
-                </div>
-                {/* Mobile image */}
-                <div className="block lg:hidden h-full w-full relative">
-                    <Image
-                        src={mobileImage}
-                        alt="Hero Background Mobile"
-                        fill
-                        className="object-cover object-bottom"
-                        priority
-                    />
-                    {/* Mobile gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60 z-0" />
-                </div>
+                </picture>
+                <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60 z-0" />
             </div>
 
             {/* ===================== MOBILE LAYOUT (hidden on lg+) ===================== */}
             <div className="absolute inset-0 z-10 flex lg:hidden flex-col justify-between px-6 py-16 pointer-events-none">
                 {/* Top: Title (Center Aligned) */}
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.5 }}
-                    className="text-center mt-12"
+                <div className="project-title-in text-center mt-12"
                 >
                     <h1 className="text-4xl text-white tracking-tight font-medium leading-tight">
                         {title}
@@ -138,7 +129,7 @@ export function CompletedHero({
                             {subtitle}
                         </h2>
                     )}
-                </motion.div>
+                </div>
 
                 {/* Bottom: Buttons */}
                 <motion.div
@@ -147,7 +138,7 @@ export function CompletedHero({
                     transition={{ duration: 0.8, delay: 0.7 }}
                     className="w-full flex flex-col gap-3 pointer-events-auto"
                 >
-                    <Link href={projectLink} className="w-full">
+                    <Link prefetch={false} href={projectLink} className="w-full">
                         <button className="w-full bg-white text-[#0097DC] py-4 font-bold uppercase tracking-wide flex items-center justify-center gap-2 text-sm shadow-lg">
                             Enquire Now
                             <ArrowUpRight className="w-5 h-5" />
@@ -185,9 +176,9 @@ export function CompletedHero({
                 >
                     <div className={variant === 'center' ? "flex flex-col lg:flex-col items-start lg:items-end justify-between gap-8 w-full" : ""}>
                         <div className="flex flex-col gap-2">
-                            <h1 className={`text-4xl text-white tracking-tight font-medium lg:text-7xl ${variant === 'center' ? 'mb-0' : 'mb-4'}`}>
+                            <h2 aria-level={1} className={`text-4xl text-white tracking-tight font-medium lg:text-7xl ${variant === 'center' ? 'mb-0' : 'mb-4'}`}>
                                 {title}
-                            </h1>
+                            </h2>
                             {variant === 'center' && subtitle && (
                                 <h2 className="text-5xl text-white tracking-tight font-light lg:text-7xl">
                                     {subtitle}

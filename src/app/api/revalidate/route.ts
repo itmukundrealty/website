@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { invalidateServerCache } from "@/lib/server-api";
 
-const REVALIDATION_SECRET = process.env.REVALIDATION_SECRET || "mukund_secret_reval_token_2026";
-
 async function handleRevalidation(req: NextRequest) {
     let secret = "";
     const tags: string[] = [];
@@ -33,7 +31,7 @@ async function handleRevalidation(req: NextRequest) {
         }
     }
 
-    if (secret !== REVALIDATION_SECRET) {
+    if (!process.env.REVALIDATION_SECRET || secret !== process.env.REVALIDATION_SECRET) {
         return NextResponse.json({ error: "Invalid revalidation secret token" }, { status: 401 });
     }
 
@@ -48,7 +46,7 @@ async function handleRevalidation(req: NextRequest) {
     const revalidatedPaths: string[] = [];
 
     const uniqueTags = Array.from(new Set(tags.filter(Boolean)));
-    const uniquePaths = Array.from(new Set(paths.filter(Boolean)));
+    const uniquePaths = Array.from(new Set([...paths.filter(Boolean), "/sitemap.xml"]));
 
     let edgeCacheCleared: string[] = [];
     if (uniqueTags.length > 0 || uniquePaths.length > 0) {

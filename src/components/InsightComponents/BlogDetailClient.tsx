@@ -1,5 +1,7 @@
 "use client";
 
+import { addHeadingIds } from "@/utils/articleHeadings";
+import { articleLink } from "@/lib/article-seo";
 import React, { useMemo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -42,18 +44,6 @@ function extractTocFromHtml(html: string): { id: string; title: string; level: n
     return items;
 }
 
-/** Stamp TOC IDs onto matching headings */
-function addHeadingIds(html: string, toc: { id: string; title: string; level: number }[]): string {
-    let tocIndex = 0;
-    return html.replace(/<(h[1-4])([^>]*)>([\s\S]*?)<\/\1>/gi, (fullMatch, tag, attrs, inner) => {
-        const title = inner.replace(/<[^>]*>/g, '').trim();
-        if (!title || tocIndex >= toc.length) return fullMatch;
-        const cleanAttrs = attrs.replace(/\s*id="[^"]*"/gi, '');
-        const id = toc[tocIndex++].id;
-        return `<${tag}${cleanAttrs} id="${id}">${inner}</${tag}>`;
-    });
-}
-
 interface BlogDetailClientProps {
     blog: Blog;
     relatedBlogs?: Blog[];
@@ -61,6 +51,7 @@ interface BlogDetailClientProps {
 
 export default function BlogDetailClient({ blog, relatedBlogs = [] }: BlogDetailClientProps) {
     const router = useRouter();
+    const sourceUrl = articleLink(blog);
     const toc = useMemo(() => (blog.content ? extractTocFromHtml(blog.content) : []), [blog.content]);
 
     const displayDate = blog.date || blog.createdAt;
@@ -109,12 +100,12 @@ export default function BlogDetailClient({ blog, relatedBlogs = [] }: BlogDetail
                             <span className=" text-[11px] md:text-[15px] font-medium text-[#2d2d2d]">
                                 {formattedDate}
                             </span>
-                            {blog.customLinkUrl && (
+                            {sourceUrl && (
                                 <div className="transition-shadow mx-4">
                                     <h3 className="text-[16px] font-semibold text-[#2D2D2D]">
                                         Source Link : <span className="text-[#0097DC] font-medium cursor-pointer hover:text-[#0097DC]/60">
                                             <a
-                                                href={blog.customLinkUrl}
+                                                href={sourceUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-[#0097DC] hover:text-[#0097DC]/60 font-medium rounded-sm transition-colors"
@@ -216,7 +207,7 @@ export default function BlogDetailClient({ blog, relatedBlogs = [] }: BlogDetail
                     color: #505153;
                     font-weight: 300;
                 }
-                .blog-content h1 {
+                .blog-content h2[data-article-heading] {
                     font-size: 32px;
                     color: #2d2d2d;
                     margin-top: 2.5rem;

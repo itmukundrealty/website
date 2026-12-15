@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import StyledMap from '@/components/common/Shared/StyledMap';
 import Image from 'next/image';
 
@@ -71,6 +71,9 @@ export default function MapSection({
     // Initialize active section with the first item's key, or an empty string if data is empty
     const [activeSection, setActiveSection] = useState<string>(data[0]?.key || "");
 
+    const sectionRef = useRef<HTMLElement>(null);
+    const nearMap = useInView(sectionRef, { once: true, margin: "1000px 0px" });
+
     const activeItem = data.find(item => item.key === activeSection) || data[0];
     const activePoints = activeItem?.points || [];
     const { center, zoom } = getEffectiveViewport(activeItem?.viewport, mainMarkerPosition);
@@ -81,10 +84,10 @@ export default function MapSection({
     const allSectionPoints = data.flatMap(item => item.points);
 
     return (
-        <section id="location" className="relative md:h-screen h-[80vh] w-full bg-white overflow-hidden">
+        <section ref={sectionRef} id="location" className="relative md:h-screen h-[80vh] w-full bg-white overflow-hidden">
             {/* FULL SCREEN MAP BACKGROUND */}
             <div className="absolute inset-0 w-full h-full z-0">
-                <StyledMap
+                {nearMap ? <StyledMap
                     activePoints={activePoints}
                     allowedPoints={allSectionPoints}
                     highlightHighway={activeSection === "city"}
@@ -93,7 +96,7 @@ export default function MapSection({
                     mainMarkerPosition={mainMarkerPosition}
                     customMarkerImage={customMarkerImage}
                     accentColor={accentColor}
-                />
+                /> : <div>Loading...</div>}
             </div>
 
             {/* BLUE BOX OVERLAY (Desktop) */}

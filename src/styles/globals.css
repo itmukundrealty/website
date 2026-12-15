@@ -70,3 +70,16 @@ body {
     visibility: hidden !important;
     pointer-events: none !important;
 }
+/* Run initial entrances during first paint, without waiting for client hydration. */
+@keyframes hero-background {
+  from { opacity: 0; }
+}
+@keyframes hero-heading {
+  from { opacity: 0; transform: translateX(-20px); }
+}
+@keyframes project-heading {
+  from { opacity: 0; transform: translateY(-20px); }
+}
+.hero-fade-in { animation: hero-background 1s ease-in-out backwards; }
+.hero-text-in { animation: hero-heading 600ms ease-out backwards; }
+.project-title-in { animation: project-heading 800ms ease-out 500ms backwards; }

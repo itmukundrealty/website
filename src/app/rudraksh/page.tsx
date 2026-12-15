@@ -12,12 +12,12 @@ import localFont from "next/font/local";
 import { PAGE_METADATA } from "@/lib/seo";
 
 const playfair = localFont({
-  src: "../../../public/fonts/PlayfairDisplay-VariableFont_wght.ttf",
+  src: "../../../public/fonts/PlayfairDisplay-VariableFont_wght.woff2",
   variable: "--font-playfair",
 });
 
 const montserrat = localFont({
-  src: "../../../public/fonts/Montserrat-VariableFont_wght.ttf",
+  src: "../../../public/fonts/Montserrat-VariableFont_wght.woff2",
   variable: "--font-montserrat",
 });
 

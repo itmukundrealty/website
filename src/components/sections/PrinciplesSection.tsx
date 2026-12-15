@@ -50,7 +50,7 @@ export default function PrinciplesSlider() {
 
   return (
     <section className="w-full bg-white relative py-12 md:pt-30">
-      <motion.h1 
+      <motion.h2
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
@@ -58,7 +58,7 @@ export default function PrinciplesSlider() {
         className="text-4xl md:text-6xl font-light mb-6 md:mb-8 text-left md:text-center text-[#505153] px-6 md:px-0"
       >
         Our <span className="text-[#505153] font-medium">Defining <br className="md:hidden" /> Principles</span>
-      </motion.h1>
+      </motion.h2>
 
 
       <div className="max-w-full mx-auto flex flex-col  md:flex-row md:space-x-12 space-y-10 md:space-y-0">
@@ -67,7 +67,7 @@ export default function PrinciplesSlider() {
         {/* LEFT PANEL */}
         <div className="w-full md:w-[40%] pt-3 md:pt-[120px] px-6 md:pl-[80px] md:pr-[40px] text-left">
 
-          <motion.h2 
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -205,7 +205,7 @@ function SlideCard({ data }: { data: (typeof slides)[number] }) {
         alt={data.title}
         fill
         className="object-cover"
-        priority
+        loading="lazy"
       />
 
       {/* Overlay */}

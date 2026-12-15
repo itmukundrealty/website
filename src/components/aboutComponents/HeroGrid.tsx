@@ -51,7 +51,7 @@ export default function HeroGrid() {
                         alt="Hero 1"
                         fill
                         className="object-cover"
-                        priority
+                        loading="lazy"
                     />
                 </motion.div>
 
@@ -68,7 +68,7 @@ export default function HeroGrid() {
                         alt="Hero 2"
                         fill
                         className="object-cover"
-                        priority
+                        loading="lazy"
                     />
                 </motion.div>
 
@@ -85,7 +85,7 @@ export default function HeroGrid() {
                         alt="Hero 3"
                         fill
                         className="object-cover"
-                        priority
+                        loading="lazy"
                     />
                 </motion.div>
 
@@ -111,7 +111,7 @@ export default function HeroGrid() {
                             alt="Hero 1"
                             fill
                             className="object-cover"
-                            priority
+                            loading="lazy"
                         />
                     </SwiperSlide>
                     <SwiperSlide className="relative w-full h-full overflow-hidden">
@@ -120,7 +120,7 @@ export default function HeroGrid() {
                             alt="Hero 2"
                             fill
                             className="object-cover"
-                            priority
+                            loading="lazy"
                         />
                     </SwiperSlide>
                     <SwiperSlide className="relative w-full h-full overflow-hidden">
@@ -129,7 +129,7 @@ export default function HeroGrid() {
                             alt="Hero 3"
                             fill
                             className="object-cover"
-                            priority
+                            loading="lazy"
                         />
                     </SwiperSlide>
                 </Swiper>

@@ -219,6 +219,7 @@ export default function ProjectsMapSection() {
 
     return (
         <section className="relative w-full bg-[#e5e5e5]">
+            <h1 className="sr-only">Projects</h1>
             {/* Project Type Toggle - Sticky within this section */}
             <div className="absolute inset-y-0 right-0 z-[40] pointer-events-none w-full">
                 <div className="sticky top-28 px-6 md:px-12 flex justify-end pointer-events-auto">

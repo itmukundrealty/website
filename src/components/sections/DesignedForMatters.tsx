@@ -14,14 +14,14 @@ export default function DesignedForMatters() {
                     alt="Father and child having fun"
                     fill
                     className="object-cover object-bottom hidden md:block" // Position to show faces clearly
-                    priority
+                    loading="lazy"
                 />
                    <Image
                     src="/images/LandingPageImg/mobDesignedBg.png" // Father and child with blue sky
                     alt="Father and child having fun"
                     fill
                     className="object-cover object-bottom md:hidden" // Position to show faces clearly
-                    priority
+                    loading="lazy"
                 />
             </div>
 

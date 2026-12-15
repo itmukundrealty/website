@@ -137,3 +137,28 @@ if (fs.existsSync(headersSrc) && fs.existsSync(path.dirname(headersDest))) {
   fs.copyFileSync(headersSrc, headersDest);
   console.log("[patch-worker] Copied public/_headers to .open-next/assets/_headers");
 }
+
+// Serve the generated crawler instructions directly from Workers Static Assets.
+// They are constant for each deployment and do not need a Next.js invocation.
+fs.copyFileSync(
+  path.join(import.meta.dirname, ".next/server/app/robots.txt.body"),
+  path.join(import.meta.dirname, ".open-next/assets/robots.txt")
+);
+
+// Preserve OpenNext's named exports and route every non-document request unchanged.
+const originalWorker = path.join(import.meta.dirname, ".open-next/open-next-worker.js");
+const buildId = fs.readFileSync(path.join(import.meta.dirname, ".next/BUILD_ID"), "utf8").trim();
+if (!fs.readFileSync(workerJsPath, "utf8").includes("import { projectDocument }")) {
+  fs.renameSync(workerJsPath, originalWorker);
+  fs.writeFileSync(workerJsPath, `import worker from "./open-next-worker.js";
+import { projectDocument } from "../project-cache.mjs";
+export * from "./open-next-worker.js";
+export default {
+  ...worker,
+  fetch(request, env, ctx) {
+    return projectDocument(request, ctx, ${JSON.stringify(buildId)},
+      () => worker.fetch(request, env, ctx), caches.default);
+  }
+};
+`);
+}

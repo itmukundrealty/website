@@ -321,7 +321,7 @@ export default function Footer({ blogTitle }: FooterProps = {}) {
                         </div>
 
                         <div className="order-1 md:order-2 flex justify-center">
-                            <Link href="/disclaimers" className="hover:text-[#009FE3] transition-colors whitespace-nowrap">Legal Disclaimers</Link>
+                            <Link href="/privacy-policy" className="hover:text-[#009FE3] transition-colors whitespace-nowrap">Legal Disclaimers</Link>
                         </div>
 
                         <div className="order-3 md:order-3 text-[9px] md:text-[11px]">

@@ -101,7 +101,7 @@ export default function StrategicMap() {
                     src="/projectImages/bgImg.png"
                     alt="Map Background"
                     fill
-                    priority
+                    loading="lazy"
                     className="object-cover"
                 />
             </div>

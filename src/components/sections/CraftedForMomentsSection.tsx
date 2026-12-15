@@ -128,7 +128,7 @@ export default function CraftedForMomentsSection() {
                                     alt={activeContent.title}
                                     fill
                                     className="object-cover"
-                                    priority
+                                    loading="lazy"
                                 />
                             </motion.div>
                         </AnimatePresence>

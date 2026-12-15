@@ -140,7 +140,7 @@ export default function NewHeader({
             >
                 <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-20 flex justify-between items-center bg-transparent">
                     {/* Logo Section */}
-                    <Link href="    " className="z-50 relative">
+                    <Link prefetch={false} href="/" className="z-50 relative">
                         <div className="relative w-32 md:w-36 lg:w-40 h-auto aspect-[3/1]">
                             <Image width={500} height={500} src={isScrolled ? scrolledLogo : logo} alt="Mukund Realty" className="object-contain w-full h-full" />
                         </div>
@@ -200,6 +200,7 @@ export default function NewHeader({
                                 </Link>
                             )}
                             <Link
+                                prefetch={false}
                                 href={finalProjectLink}
                                 style={{ "--btn-accent": btnAccentColor || "#0097DC" } as React.CSSProperties}
                                 className="bg-[var(--btn-accent)] hover:opacity-90 text-white px-6 py-4.5 text-sm font-medium tracking-wide transition-all duration-300 uppercase flex items-center gap-2"
@@ -291,6 +292,7 @@ export default function NewHeader({
                                         </Link>
                                     )}
                                     <Link
+                                        prefetch={false}
                                         href={finalProjectLink}
                                         style={{ "--btn-accent": btnAccentColor || "#0097DC" } as React.CSSProperties}
                                         className="w-full py-4 bg-[var(--btn-accent)] text-white hover:opacity-90 transition-opacity text-center font-medium tracking-widest uppercase flex items-center justify-center gap-2"

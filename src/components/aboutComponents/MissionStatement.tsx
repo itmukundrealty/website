@@ -7,9 +7,10 @@ interface MissionStatementProps {
     text: React.ReactNode;
     imageSrc: string;
     imageClassName?: string;
+    heading?: "h1" | "h2";
 }
 
-export default function MissionStatement({ text, imageSrc, imageClassName }: MissionStatementProps) {
+export default function MissionStatement({ text, imageSrc, imageClassName, heading: Heading = "h2" }: MissionStatementProps) {
     return (
         <section className="relative pt-14 pb-6 md:py-28 overflow-hidden bg-white">
 
@@ -24,7 +25,7 @@ export default function MissionStatement({ text, imageSrc, imageClassName }: Mis
                     transition={{ duration: 0.7 }}
                     className="w-[60vw] md:w-[55%]"
                 >
-                    <h2
+                    <Heading
                         className="
                             text-2xl
                             md:text-4xl
@@ -35,7 +36,7 @@ export default function MissionStatement({ text, imageSrc, imageClassName }: Mis
                         "
                     >
                         {text}
-                    </h2>
+                    </Heading>
                 </motion.div>
             </div>
 
@@ -61,7 +62,7 @@ export default function MissionStatement({ text, imageSrc, imageClassName }: Mis
                     width={400}
                     height={400}
                     className={`w-full h-auto object-contain -rotate-12 ${imageClassName || ""} `}
-                    priority
+                    loading="lazy"
                 />
             </div>
 

@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/disclaimers",
+        destination: "/privacy-policy",
+        permanent: false,
+      },
+      {
         source: "/:path*",
         has: [
           {
@@ -56,6 +61,14 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=2592000",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests",
+          },
           {
             key: "X-Frame-Options",
             value: "SAMEORIGIN",

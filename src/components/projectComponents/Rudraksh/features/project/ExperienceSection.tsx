@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import type { YouTubePlayer } from "@/types/youtube";
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -43,6 +43,8 @@ export default function ExperienceSection({
     titlePart2Light = false
 }: ExperienceSectionProps) {
     const [testimonials, setTestimonials] = useState<Testimonial[]>(DEFAULT_TESTIMONIALS);
+    const sectionRef = useRef<HTMLElement>(null);
+    const nearVideos = useInView(sectionRef, { once: true, margin: "900px 0px" });
     const [activeIndex, setActiveIndex] = useState(0);
     const swiperRef = useRef<SwiperClass | null>(null);
     const hoverColors: React.CSSProperties & Record<"--hover-bg" | "--hover-border", string> = {
@@ -91,9 +93,8 @@ export default function ExperienceSection({
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
             if (
-                typeof event.origin === 'string' &&
-                !event.origin.includes('youtube.com') &&
-                !event.origin.includes('youtube-nocookie.com')
+                event.origin !== 'https://www.youtube.com' &&
+                event.origin !== 'https://www.youtube-nocookie.com'
             ) {
                 return;
             }
@@ -149,6 +150,7 @@ export default function ExperienceSection({
 
     // Load YouTube IFrame API and hook into players for official event delivery
     useEffect(() => {
+        if (!nearVideos) return;
         if (typeof window !== 'undefined' && !window.YT) {
             const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
             if (!existingScript) {
@@ -193,7 +195,7 @@ export default function ExperienceSection({
                 initPlayers();
             };
         }
-    }, [testimonials, onVideoStateChange]);
+    }, [nearVideos, testimonials, onVideoStateChange]);
 
     // Detect click into iframe via window blur for instantaneous pause before buffering
     useEffect(() => {
@@ -234,7 +236,7 @@ export default function ExperienceSection({
     }, []);
 
     return (
-        <section className="py-24 bg-white relative overflow-hidden font-sans">
+        <section ref={sectionRef} className="py-24 bg-white relative overflow-hidden font-sans">
             <div className=" mx-auto px-6 md:px-20 xl:px-54 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
 
@@ -346,7 +348,7 @@ export default function ExperienceSection({
                                     <div className="flex flex-col gap-6">
                                         {/* Video/Image Container - NOW IFRAME */}
                                         <div className="relative h-[30vh] md:h-[55vh] w-full overflow-hidden bg-gray-100 group">
-                                            <iframe
+                                            {nearVideos && <iframe
                                                 ref={(el) => {
                                                     if (el) {
                                                         iframeRefs.current.set(item.id, el);
@@ -370,7 +372,7 @@ export default function ExperienceSection({
                                                         );
                                                     } catch {}
                                                 }}
-                                            />
+                                            />}
                                         </div>
 
                                         {/* Text Content */}

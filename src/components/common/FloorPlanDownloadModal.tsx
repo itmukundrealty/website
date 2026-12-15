@@ -18,8 +18,6 @@ import {
 } from "lucide-react";
 import { PROJECTS_LIST } from "@/data/projects";
 import { useFloorPlanModal, PROJECT_PDF_MAP } from "@/context/FloorPlanModalContext";
-import { db } from "@/lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
 import { disableLenis, enableLenis } from "@/components/SmoothScroll";
 
 // Common showcase image from the home page CTA section
@@ -182,6 +180,7 @@ export default function FloorPlanDownloadModal() {
         fileName?: string;
     }) => {
         try {
+            const { db, collection, addDoc } = await import("@/lib/firebase");
             await addDoc(collection(db, "projectEnquiries"), {
                 name: leadData.name,
                 email: leadData.email,
@@ -376,7 +375,7 @@ export default function FloorPlanDownloadModal() {
                             alt="Mukund MGM Realty"
                             fill
                             className="object-cover object-center"
-                            priority
+                            loading="lazy"
                         />
                         {/* Subtle Luxury Gradient Overlay */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/50 z-10" />

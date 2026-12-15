@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { ArrowUpRight, X } from "lucide-react";
-import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
 
 import { Icons } from "./FeatureIcons";
 import Link from "next/link";
@@ -92,7 +90,10 @@ export default function FeaturesSection({
     };
   }, [isModalOpen]);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const nearGallery = useInView(sectionRef, { once: true, margin: "1200px 0px" });
   useEffect(() => {
+    if (!nearGallery) return;
     const fetchImages = async () => {
       if (!currentProject) return;
       try {
@@ -106,6 +107,7 @@ export default function FeaturesSection({
         }
 
         // Direct Firestore fallback
+        const { db, doc, getDoc } = await import("@/lib/firebase");
         const docRef = doc(db, "projectFeatures", currentProject);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists() && docSnap.data().galleryImages && docSnap.data().galleryImages.length > 0) {
@@ -117,12 +119,12 @@ export default function FeaturesSection({
     };
     
     fetchImages();
-  }, [currentProject]);
+  }, [currentProject, nearGallery]);
 
   const GALLERY_IMAGES = fetchedGalleryImages.length > 0 ? fetchedGalleryImages : (galleryImages || []);
 
   return (
-    <section id={id} className="py-10 lg:py-32 bg-white font-host" style={{ "--accent-color": accentColor, "--btn-accent-color": btnAccentColor } as React.CSSProperties}>
+    <section ref={sectionRef} id={id} className="py-10 lg:py-32 bg-white font-host" style={{ "--accent-color": accentColor, "--btn-accent-color": btnAccentColor } as React.CSSProperties}>
       <div className=" mx-auto px-6 lg:px-20 xl:px-54 ">
         {/* Header */}
         {variant === "center" ? (

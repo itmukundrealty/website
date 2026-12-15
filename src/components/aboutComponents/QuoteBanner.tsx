@@ -33,7 +33,7 @@ export default function QuoteBanner() {
             width={140}
             height={100}
             className="w-full h-auto blur-lg -rotate-10"
-            priority
+            loading="lazy"
           />
         </div>
 
@@ -60,7 +60,7 @@ export default function QuoteBanner() {
             width={180}
             height={120}
             className="w-full h-auto blur-lg -rotate-20"
-            priority
+            loading="lazy"
           />
         </div>
 

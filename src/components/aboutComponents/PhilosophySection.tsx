@@ -48,7 +48,7 @@ export default function PhilosophySection({ heading, description, imageSrc }: Ph
                                 width={180}
                                 height={120}
                                 className="opacity-90 blur-sm -rotate-30"
-                                priority
+                                loading="lazy"
                             />
                         </div>
                     </div>

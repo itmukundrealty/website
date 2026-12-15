@@ -99,6 +99,7 @@ export default function KenytChatbot({ botId }: KenytChatbotProps) {
     script.id = `kenyt-chatbot-${botId}`;
     script.src = KENYT_SCRIPT_SRC;
     script.defer = true;
+    script.fetchPriority = "low";
     script.type = "text/javascript";
     script.setAttribute("data-bot", botId);
 
