@@ -22,18 +22,20 @@ interface HighlivingSectionProps {
   btnAccentColor?: string;
 }
 
-const VideoItem = ({ image, video, isActive }: { image: string, video: string, isActive: boolean }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
+interface VideoItemProps {
+  image: string;
+  video: string;
+  isPlaying: boolean;
+  setIsPlaying: (playing: boolean) => void;
+}
+
+const VideoItem = ({ image, video, isPlaying, setIsPlaying }: VideoItemProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (!isActive && isPlaying) {
-      setIsPlaying(false);
-      if (videoRef.current) {
-        videoRef.current.pause();
-      }
-    }
-  }, [isActive, isPlaying]);
+    const element = videoRef.current;
+    return () => element?.pause();
+  }, [isPlaying]);
 
   return (
     <div className="relative w-full h-full bg-gray-100">
@@ -73,7 +75,7 @@ export default function HighlivingSection({
   btnAccentColor = "#0097DC"
 }: HighlivingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null);
 
   const pathname = usePathname();
   const currentPath = pathname?.split("/")[1] || "";
@@ -176,12 +178,17 @@ export default function HighlivingSection({
                 modules={[Navigation, Pagination]}
                 navigation={false}
                 pagination={videos.length > 1 ? { clickable: true, el: '.highliving-pagination' } : false}
-                onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+                onSlideChange={() => setPlayingIndex(null)}
                 className="w-full h-full"
               >
                 {videos.map((vid, idx) => (
                   <SwiperSlide key={idx} className="w-full h-full">
-                    <VideoItem image={images[idx] || images[0]} video={vid} isActive={activeIndex === idx} />
+                    <VideoItem
+                      image={images[idx] || images[0]}
+                      video={vid}
+                      isPlaying={playingIndex === idx}
+                      setIsPlaying={(playing) => setPlayingIndex(playing ? idx : null)}
+                    />
                   </SwiperSlide>
                 ))}
               </Swiper>

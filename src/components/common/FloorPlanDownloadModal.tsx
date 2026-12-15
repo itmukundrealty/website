@@ -288,7 +288,7 @@ export default function FloorPlanDownloadModal() {
             setTimeout(() => {
                 closeFloorPlanModal();
             }, 3000);
-        } catch (error: any) {
+        } catch (error) {
             console.error("Submission error:", error);
             triggerBrowserDownload(pdfUrl, finalFileName);
             setIsSuccess(true);
@@ -442,7 +442,7 @@ export default function FloorPlanDownloadModal() {
                                     onClick={() => triggerBrowserDownload(currentDownloadInfo.pdfUrl, currentDownloadInfo.fileName)}
                                     className="text-xs text-[#0097DC] hover:underline font-medium flex items-center gap-1.5 cursor-pointer rounded-none"
                                 >
-                                    <Download size={13} /> Didn't start? Click here to download again
+                                    <Download size={13} /> Didn&apos;t start? Click here to download again
                                 </button>
                             </div>
                             <div className="pt-3">

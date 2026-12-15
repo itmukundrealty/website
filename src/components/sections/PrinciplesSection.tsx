@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperInstance } from "swiper";
 import { Navigation } from "swiper/modules";
 import { motion } from "framer-motion";
 
@@ -42,7 +43,7 @@ const slides = [
 
 export default function PrinciplesSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [swiper, setSwiper] = useState<any>(null);
+  const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
 
   const isStart = activeIndex === 0;
   const isEnd = activeIndex === slides.length - 1;
@@ -194,7 +195,7 @@ export default function PrinciplesSlider() {
 
 /* ------------------------------------------------------- */
 
-function SlideCard({ data }: { data: any }) {
+function SlideCard({ data }: { data: (typeof slides)[number] }) {
   return (
     <div className="relative h-[50vh] md:h-[70vh] overflow-hidden">
 

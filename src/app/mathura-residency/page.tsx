@@ -9,7 +9,6 @@ import CTASection from "@/components/projectComponents/Rudraksh/features/project
 import ExperienceSection from "@/components/projectComponents/Rudraksh/features/project/ExperienceSection";
 import FeaturesSection, { FeatureItem } from "@/components/projectComponents/Rudraksh/features/project/FeaturesSection";
 // import { Icons } from "@/components/projectComponents/Rudraksh/features/project/FeatureIcons";
-import { ProjectHero } from "@/components/projectComponents/Rudraksh/features/project/Hero";
 import ProjectHighLiving from "@/components/projectComponents/Rudraksh/features/project/HighLiving";
 import MapSection from "@/components/projectComponents/Rudraksh/MapSection";
 // import PartnerSection from "@/c  omponents/projectComponents/Ashoka/PartnerSection";

@@ -1,4 +1,4 @@
-const https = require('https');
+import https from "node:https";
 
 function checkBot(botId) {
   const url = `https://india.kenyt.ai/botapp/ChatbotUI/?bot=${botId}`;

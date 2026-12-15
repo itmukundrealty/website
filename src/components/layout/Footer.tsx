@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronUp, Send, Phone, Mail } from "lucide-react";
+import { ChevronUp, Phone, Mail } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface FooterProps {

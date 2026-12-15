@@ -35,8 +35,6 @@ function CountUp({ value, startAnimation }: { value: string; startAnimation: boo
         onComplete: () => setHasFinished(true),
       });
       return controls.stop;
-    } else if (hasFinished) {
-      setDisplayValue(numericValue.toLocaleString());
     }
   }, [startAnimation, count, numericValue, hasFinished]);
 
@@ -50,7 +48,7 @@ function CountUp({ value, startAnimation }: { value: string; startAnimation: boo
 
   return (
     <span className="flex flex-row items-baseline">
-      {displayValue}
+      {hasFinished ? numericValue.toLocaleString() : displayValue}
       <span className="font-extralight">{suffix}</span>
     </span>
   );
@@ -58,7 +56,6 @@ function CountUp({ value, startAnimation }: { value: string; startAnimation: boo
 
 export default function MetricSection() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [animatedIndices, setAnimatedIndices] = useState<number[]>([]);
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, margin: "-100px" });
 
@@ -69,13 +66,6 @@ export default function MetricSection() {
     }, 4000);
     return () => clearInterval(timer);
   }, []);
-
-  // Track animated indices for mobile carousel
-  useEffect(() => {
-    if (!animatedIndices.includes(activeSlide)) {
-      setAnimatedIndices((prev) => [...prev, activeSlide]);
-    }
-  }, [activeSlide, animatedIndices]);
 
   return (
     <section ref={containerRef} className="py-12 md:py-20 lg:py-32">
@@ -114,10 +104,7 @@ export default function MetricSection() {
                 className="flex flex-col items-center justify-center text-center absolute"
               >
                 <div className="text-[42px] font-extralight text-[#505153] leading-tight">
-                  <CountUp 
-                    value={metrics[activeSlide].value} 
-                    startAnimation={animatedIndices.includes(activeSlide)} 
-                  />
+                  <CountUp value={metrics[activeSlide].value} startAnimation />
                 </div>
                 <span className="text-[#8E8E8E] text-[15px] font-light tracking-tight lowercase mt-1">
                   {metrics[activeSlide].label}

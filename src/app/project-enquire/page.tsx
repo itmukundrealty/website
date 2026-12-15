@@ -3,45 +3,33 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import EnquireProject from "@/components/EnquireComponents/EnquireProject";
 import FaqSection from "@/components/contact/FaqSection";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import InfoBanner from "@/components/EnquireComponents/InfoBanner";
 
 import { PROJECT_FAQS } from "@/data/faqs";
 
 
+// The referrer is fixed for the lifetime of this document and unavailable during SSR.
+const subscribeToReferrer = () => () => {};
+const getReferrer = () => document.referrer;
+const getServerReferrer = () => "";
+
+function referringProject(referrer: string) {
+    if (!referrer) return null;
+    try {
+        const [project] = new URL(referrer).pathname.split("/").filter(Boolean);
+        return project === "project-enquire" ? null : project;
+    } catch {
+        return null;
+    }
+}
+
 function FaqContent() {
     const searchParams = useSearchParams();
-    const projectParam = searchParams.get("project");
-
-    const [currentProject, setCurrentProject] = useState<string>("default");
-
-    useEffect(() => {
-        let sourceProject = projectParam;
-
-        if (!sourceProject && typeof window !== "undefined") {
-            const referrer = document.referrer;
-            if (referrer) {
-                try {
-                    const url = new URL(referrer);
-                    const pathSegments = url.pathname.split("/").filter(Boolean);
-                    if (pathSegments.length > 0 && pathSegments[0] !== "project-enquire") {
-                        sourceProject = pathSegments[0];
-                    }
-                } catch (e) {
-                    // Ignore
-                }
-            }
-        }
-
-        if (sourceProject && PROJECT_FAQS[sourceProject.toLowerCase()]) {
-            setCurrentProject(sourceProject.toLowerCase());
-        } else {
-            setCurrentProject("default");
-        }
-    }, [projectParam]);
-
-    const faqData = PROJECT_FAQS[currentProject] || PROJECT_FAQS["default"];
+    const referrer = useSyncExternalStore(subscribeToReferrer, getReferrer, getServerReferrer);
+    const source = searchParams.get("project") || referringProject(referrer);
+    const faqData = PROJECT_FAQS[source?.toLowerCase() || "default"] || PROJECT_FAQS.default;
 
     return <FaqSection faqData={faqData} />;
 }

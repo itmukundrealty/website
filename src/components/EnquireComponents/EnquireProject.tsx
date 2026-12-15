@@ -10,7 +10,7 @@ import ThankYouModal from "../contact/ThankYouModal";
 const DEFAULT_MAP = "https://www.google.com/maps?q=12.904891658303564,74.83737591311836&output=embed"; // Ashoka Business Center
 
 import { PROJECTS_LIST } from "@/data/projects";
-import { CMS_BASE_URL } from "@/lib/api";
+import { errorMessage } from "@/utils/errorMessage";
 
 
 function EnquireProjectContent() {
@@ -45,7 +45,7 @@ function EnquireProjectContent() {
           if (pathSegments.length > 0 && pathSegments[0] !== "project-enquire") {
             sourceProject = pathSegments[0];
           }
-        } catch (e) {
+        } catch {
           // Ignore
         }
       }
@@ -183,10 +183,11 @@ function EnquireProjectContent() {
       });
       alert("Form submitted successfully!");
       setShowModal(true);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error submitting form:", error);
-      setStatus({ loading: false, error: error.message || "Failed to submit form. Please try again.", success: false });
-      alert(error.message || "Failed to submit form. Please try again.");
+      const message = errorMessage(error) || "Failed to submit form. Please try again.";
+      setStatus({ loading: false, error: message, success: false });
+      alert(message);
     }
   };
 

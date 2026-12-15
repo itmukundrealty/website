@@ -8,6 +8,13 @@ export interface TeamMember {
     img: string; // Mapped from 'imageUrl' in CMS
 }
 
+type TeamRecord = Pick<TeamMember, "name"> & {
+    position?: string;
+    role?: string;
+    imageUrl?: string;
+    img?: string;
+};
+
 export interface Blog {
     id: string;
     title: string;
@@ -16,7 +23,7 @@ export interface Blog {
     imageUrl: string;
     date?: string; // Optional manually set date
     createdAt: string; // ISO string
-    design?: any; // Raw Unlayer design if needed
+    design?: unknown; // Raw Unlayer design if needed
     source?: string; // Source attribution (e.g. "Daijiworld Media Network – Bengaluru")
     customLinkUrl?: string;
 }
@@ -174,7 +181,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
             const data = await res.json();
             const items = Array.isArray(data) ? data : data.data || [];
             if (items.length > 0) {
-                return items.map((item: any) => ({
+                return items.map((item: TeamRecord & { id: string }) => ({
                     id: item.id,
                     name: item.name,
                     role: item.position || item.role || 'Team Member',
@@ -191,7 +198,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
         if (!snapshot.empty) {
             const list: TeamMember[] = [];
             snapshot.forEach((docSnap) => {
-                const item = docSnap.data() as any;
+                const item = docSnap.data() as TeamRecord;
                 list.push({
                     id: docSnap.id,
                     name: item.name,
@@ -220,15 +227,15 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
             const data = Array.isArray(result) ? result : result.data;
             if (Array.isArray(data) && data.length > 0) {
                 return data
-                    .filter((item: any) => item.isActive !== false)
-                    .map((item: any): Testimonial => ({
+                    .filter((item: Testimonial) => item.isActive !== false)
+                    .map((item: Omit<Testimonial, "order"> & { order?: string | number }): Testimonial => ({
                         id: item.id,
                         name: item.name || "",
                         role: item.role || "",
                         iframeSrc: extractYouTubeEmbedUrl(item.iframeSrc || item.videoUrl || ""),
                         videoUrl: item.videoUrl || item.iframeSrc || "#",
                         thumbnail: normalizeImageUrl(item.thumbnail),
-                        order: typeof item.order === "number" ? item.order : parseInt(item.order, 10) || 0,
+                        order: typeof item.order === "number" ? item.order : parseInt(item.order ?? "", 10) || 0,
                     }))
                     .sort((a: Testimonial, b: Testimonial) => (a.order || 0) - (b.order || 0));
             }
@@ -294,7 +301,7 @@ export async function fetchBlogs(): Promise<Blog[]> {
         if (!snapshot.empty) {
             const list: Blog[] = [];
             snapshot.forEach((docSnap) => {
-                const d = docSnap.data() as any;
+                const d = docSnap.data() as Omit<Blog, "id">;
                 list.push({
                     id: docSnap.id,
                     title: d.title || "",
@@ -340,7 +347,7 @@ export async function fetchBlogById(id: string): Promise<Blog | null> {
         const docRef = doc(db, "blogs", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            const d = docSnap.data() as any;
+            const d = docSnap.data() as Omit<Blog, "id">;
             return { id: docSnap.id, ...d, imageUrl: normalizeImageUrl(d.imageUrl) };
         }
     } catch (dbErr) {
@@ -375,7 +382,7 @@ export async function fetchAnnouncements(): Promise<Blog[]> {
         if (!snapshot.empty) {
             const list: Blog[] = [];
             snapshot.forEach((docSnap) => {
-                const d = docSnap.data() as any;
+                const d = docSnap.data() as Omit<Blog, "id">;
                 list.push({
                     id: docSnap.id,
                     title: d.title || "",
@@ -421,7 +428,7 @@ export async function fetchAnnouncementById(id: string): Promise<Blog | null> {
         const docRef = doc(db, "announcements", id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            const d = docSnap.data() as any;
+            const d = docSnap.data() as Omit<Blog, "id">;
             return { id: docSnap.id, ...d, imageUrl: normalizeImageUrl(d.imageUrl) };
         }
     } catch (dbErr) {

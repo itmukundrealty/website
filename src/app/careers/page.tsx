@@ -20,7 +20,7 @@ export default async function page() {
             <MissionStatement
                 text={
                     <>
-                        We're not building just any team.{' '} <br />
+                        We&apos;re not building just any team.{' '} <br />
                         <span className="font-medium text-[#505153]">
                             We seek visionaries who <br className="hidden md:block" />
                             shape futures.

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorMessage } from "@/utils/errorMessage";
 import { detectSpamLead } from "@/utils/antiSpam";
 
 export async function POST(request: Request) {
@@ -57,8 +58,8 @@ export async function POST(request: Request) {
 
         const result = await response.json();
         return NextResponse.json({ success: true, result });
-    } catch (error: any) {
+    } catch (error) {
         console.error("Accelr Lead Capture Route Error:", error);
-        return NextResponse.json({ error: error.message || "Failed to capture lead" }, { status: 500 });
+        return NextResponse.json({ error: errorMessage(error) || "Failed to capture lead" }, { status: 500 });
     }
 }

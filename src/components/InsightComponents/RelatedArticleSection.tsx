@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
 import { fetchBlogs, Blog } from "@/lib/api";
 
 interface RelatedArticleSectionProps {

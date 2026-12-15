@@ -1,10 +1,10 @@
 "use client";
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { Menu, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 
 import { PROJECTS_LIST } from "@/data/projects";
 import Image from 'next/image';
@@ -27,7 +27,6 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
   const isLight = variant === 'light';
   const pathname = usePathname();
   const activeProject = PROJECTS_LIST.find(p => p.href === pathname);
-  const displayProjectName = activeProject ? activeProject.name : "Projects";
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);

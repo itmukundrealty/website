@@ -22,7 +22,7 @@ interface LandmarkCardProps {
     link: string;
 }
 
-const LandmarkCard = ({ title, location, description1, description2, desktopSrc, mobileSrc, color, i, progress, range, targetScale, link }: LandmarkCardProps) => {
+const LandmarkCard = ({ title, location, description1, description2, desktopSrc, mobileSrc, i, progress, range, targetScale, link }: LandmarkCardProps) => {
     const container = useRef(null);
     const [isMobile, setIsMobile] = useState(false);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import type { YouTubePlayer } from "@/types/youtube";
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -44,9 +45,13 @@ export default function ExperienceSection({
     const [testimonials, setTestimonials] = useState<Testimonial[]>(DEFAULT_TESTIMONIALS);
     const [activeIndex, setActiveIndex] = useState(0);
     const swiperRef = useRef<SwiperClass | null>(null);
+    const hoverColors: React.CSSProperties & Record<"--hover-bg" | "--hover-border", string> = {
+        "--hover-bg": accentColor,
+        "--hover-border": accentColor,
+    };
 
     const iframeRefs = useRef<Map<string | number, HTMLIFrameElement>>(new Map());
-    const playerInstances = useRef<Map<string | number, any>>(new Map());
+    const playerInstances = useRef<Map<string | number, YouTubePlayer>>(new Map());
     const isVideoPlayingRef = useRef<boolean>(false);
 
     const pauseAllVideos = useCallback(() => {
@@ -144,7 +149,7 @@ export default function ExperienceSection({
 
     // Load YouTube IFrame API and hook into players for official event delivery
     useEffect(() => {
-        if (typeof window !== 'undefined' && !(window as any).YT) {
+        if (typeof window !== 'undefined' && !window.YT) {
             const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
             if (!existingScript) {
                 const tag = document.createElement('script');
@@ -155,7 +160,7 @@ export default function ExperienceSection({
         }
 
         const initPlayers = () => {
-            const YT = (window as any).YT;
+            const YT = window.YT;
             if (!YT || !YT.Player) return;
 
             iframeRefs.current.forEach((iframe, id) => {
@@ -164,7 +169,7 @@ export default function ExperienceSection({
                 try {
                     const player = new YT.Player(iframe, {
                         events: {
-                            onStateChange: (event: any) => {
+                            onStateChange: (event) => {
                                 const state = event.data;
                                 if (state === 1 || state === 3) {
                                     onVideoStateChange(true);
@@ -179,11 +184,11 @@ export default function ExperienceSection({
             });
         };
 
-        if ((window as any).YT && (window as any).YT.Player) {
+        if (window.YT?.Player) {
             initPlayers();
         } else if (typeof window !== 'undefined') {
-            const prevHandler = (window as any).onYouTubeIframeAPIReady;
-            (window as any).onYouTubeIframeAPIReady = () => {
+            const prevHandler = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
                 if (typeof prevHandler === 'function') prevHandler();
                 initPlayers();
             };
@@ -290,10 +295,7 @@ export default function ExperienceSection({
                                         ? 'opacity-30 cursor-not-allowed' 
                                         : 'text-[#505153] hover:bg-[var(--hover-bg)] hover:border-[var(--hover-border)] hover:text-white cursor-pointer'
                                     }`}
-                                    style={{
-                                        ['--hover-bg' as any]: accentColor,
-                                        ['--hover-border' as any]: accentColor
-                                    }}
+                                    style={hoverColors}
                                     aria-label="Previous slide"
                                 >
                                     <ChevronLeft size={20} strokeWidth={1.5} />
@@ -309,10 +311,7 @@ export default function ExperienceSection({
                                         ? 'opacity-30 cursor-not-allowed' 
                                         : 'text-[#505153] hover:bg-[var(--hover-bg)] hover:border-[var(--hover-border)] hover:text-white cursor-pointer'
                                     }`}
-                                    style={{
-                                        ['--hover-bg' as any]: accentColor,
-                                        ['--hover-border' as any]: accentColor
-                                    }}
+                                    style={hoverColors}
                                     aria-label="Next slide"
                                 >
                                     <ChevronRight size={20} strokeWidth={1.5} />
@@ -418,10 +417,7 @@ export default function ExperienceSection({
                                         ? 'opacity-30 cursor-not-allowed' 
                                         : 'text-[#505153] hover:bg-[var(--hover-bg)] hover:border-[var(--hover-border)] hover:text-white cursor-pointer'
                                     }`}
-                                    style={{
-                                        ['--hover-bg' as any]: accentColor,
-                                        ['--hover-border' as any]: accentColor
-                                    }}
+                                    style={hoverColors}
                                     aria-label="Previous slide"
                                 >
                                     <ChevronLeft size={20} strokeWidth={1.5} />
@@ -437,10 +433,7 @@ export default function ExperienceSection({
                                         ? 'opacity-30 cursor-not-allowed' 
                                         : 'text-[#505153] hover:bg-[var(--hover-bg)] hover:border-[var(--hover-border)] hover:text-white cursor-pointer'
                                     }`}
-                                    style={{
-                                        ['--hover-bg' as any]: accentColor,
-                                        ['--hover-border' as any]: accentColor
-                                    }}
+                                    style={hoverColors}
                                     aria-label="Next slide"
                                 >
                                     <ChevronRight size={20} strokeWidth={1.5} />

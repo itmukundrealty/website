@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useMotionValueEvent } from 'framer-motion';
-import { ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import Image from 'next/image';
 import { TeamMember, fetchTeamMembers } from '@/lib/api';
 
@@ -149,16 +149,6 @@ function TeamScrollAnimation({ members }: { members: TeamMember[] }) {
     const rightColumnMembers = extendedTeam;
 
     // ── BUTTON CONTROLS ───────────────────────────────────────────────────────
-    const handleSkipUp = () => {
-        const previousSection = targetRef.current?.previousElementSibling as HTMLElement;
-        if (previousSection) {
-            const top = previousSection.getBoundingClientRect().top + window.scrollY;
-            window.scrollTo({ top, behavior: 'smooth' });
-        } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    };
-
     const handleSkipDown = () => {
         const nextSection = targetRef.current?.nextElementSibling as HTMLElement;
         if (nextSection) {

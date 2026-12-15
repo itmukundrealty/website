@@ -114,7 +114,7 @@ export default function ApplyModal({ isOpen, onClose, jobTitle = "" }: ApplyModa
                 setFileName("");
             }, 2000);
 
-        } catch (error: any) {
+        } catch (error) {
             console.error("Error submitting application:", error);
             setSubmitError("Failed to submit application. Please try again.");
         } finally {

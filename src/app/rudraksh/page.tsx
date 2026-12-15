@@ -1,6 +1,3 @@
-import StyledMap from "@/components/common/Shared/StyledMap";
-import StrategicMap from "@/components/projectComponents/ProjectMapSection";
-import StrategicallyConnected from "@/components/projectComponents/ProjectMapSection";
 import { ProjectHero } from "@/components/projectComponents/Rudraksh/features/project/Hero";
 import ProjectHighLiving from "@/components/projectComponents/Rudraksh/features/project/HighLiving";
 import HighlivingSection from "@/components/projectComponents/Rudraksh/features/project/HighlivingSection";

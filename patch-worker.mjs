@@ -1,9 +1,9 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
 
 const filesToPatch = [
-  path.join(__dirname, ".open-next/server-functions/default/handler.mjs"),
-  path.join(__dirname, ".open-next/worker.js")
+  path.join(import.meta.dirname, ".open-next/server-functions/default/handler.mjs"),
+  path.join(import.meta.dirname, ".open-next/worker.js")
 ];
 
 for (const filePath of filesToPatch) {
@@ -35,7 +35,7 @@ for (const filePath of filesToPatch) {
 // Harden Cloudflare /_next/image handling:
 // 1. Add Cache-Control for non-immutable remote images (e.g. Firebase Storage)
 // 2. Guard env.IMAGES against >19MB inputs or quota errors with raw stream fallback
-const imagesJsPath = path.join(__dirname, ".open-next/cloudflare/images.js");
+const imagesJsPath = path.join(import.meta.dirname, ".open-next/cloudflare/images.js");
 if (fs.existsSync(imagesJsPath)) {
   let imgContent = fs.readFileSync(imagesJsPath, "utf8");
   let imgModified = false;
@@ -104,7 +104,7 @@ if (fs.existsSync(imagesJsPath)) {
 }
 
 // Wrap /_next/image in worker.js with Cloudflare Edge Cache (caches.default)
-const workerJsPath = path.join(__dirname, ".open-next/worker.js");
+const workerJsPath = path.join(import.meta.dirname, ".open-next/worker.js");
 if (fs.existsSync(workerJsPath)) {
   let workerContent = fs.readFileSync(workerJsPath, "utf8");
   const imgRouteTarget = `return await handleImageRequest(url, request.headers, env);`;
@@ -131,8 +131,8 @@ if (fs.existsSync(workerJsPath)) {
 }
 
 // Ensure _headers is present in .open-next/assets for Cloudflare static caching
-const headersSrc = path.join(__dirname, "public/_headers");
-const headersDest = path.join(__dirname, ".open-next/assets/_headers");
+const headersSrc = path.join(import.meta.dirname, "public/_headers");
+const headersDest = path.join(import.meta.dirname, ".open-next/assets/_headers");
 if (fs.existsSync(headersSrc) && fs.existsSync(path.dirname(headersDest))) {
   fs.copyFileSync(headersSrc, headersDest);
   console.log("[patch-worker] Copied public/_headers to .open-next/assets/_headers");

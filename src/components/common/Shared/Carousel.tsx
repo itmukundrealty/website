@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useAnimation, useMotionValue } from "framer-motion";
+import { useEffect } from "react";
+import { motion, useAnimation } from "framer-motion";
 import Image from "next/image";
 
 // --- Types ---
@@ -60,7 +60,6 @@ function InfiniteCircularCarousel({
   radius: number;
 }) {
   const controls = useAnimation();
-  const rotation = useMotionValue(0);
 
   // Total degrees per item
   const angleStep = 360 / items.length;

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useRef } from 'react';
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const slides = [
@@ -65,7 +65,8 @@ export default function CraftedForMomentsSection() {
         if (touchStartX.current === null || touchEndX.current === null) return;
         const diff = touchStartX.current - touchEndX.current;
         if (Math.abs(diff) >= SWIPE_THRESHOLD) {
-            diff > 0 ? nextSlide() : prevSlide();
+            if (diff > 0) nextSlide();
+            else prevSlide();
         }
         touchStartX.current = null;
         touchEndX.current = null;

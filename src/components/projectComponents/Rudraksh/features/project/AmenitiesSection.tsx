@@ -3,8 +3,9 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperInstance } from "swiper";
 import { Navigation, Autoplay, EffectFade } from "swiper/modules";
-import { ArrowUpRight, ArrowLeft, ArrowRight, ChevronRight, ChevronLeft } from "lucide-react";
+import { ArrowUpRight, ChevronRight, ChevronLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Import Swiper styles
@@ -62,10 +63,10 @@ export default function AmenitiesSection({
   const finalLink = projectLink === "/project-enquire" && projectKey ? `/project-enquire?project=${projectKey}` : projectLink;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const desktopSwiperRef = useRef<any>(null);
-  const mobileSwiperRef = useRef<any>(null);
+  const desktopSwiperRef = useRef<SwiperInstance>(null);
+  const mobileSwiperRef = useRef<SwiperInstance>(null);
 
-  const handleSlideChange = (swiper: any) => {
+  const handleSlideChange = (swiper: SwiperInstance) => {
     const newIndex = swiper.realIndex;
     if (newIndex !== activeIndex) {
       setActiveIndex(newIndex);

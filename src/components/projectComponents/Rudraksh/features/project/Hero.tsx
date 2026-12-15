@@ -7,15 +7,47 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motio
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import OrientationLock from "@/components/common/OrientationLock";
-import { PROJECTS_LIST } from "@/data/projects";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useFloorPlanModal } from "@/context/FloorPlanModalContext";
 
-// Define the expected props (you can replace `any` with your specific types later)
+interface FloorUnit {
+  id: string;
+  path: string;
+  transform?: string;
+  unitImage: string;
+  details: {
+    number: string;
+    floor?: string;
+    terraceType?: string;
+    rooms?: number | string;
+    washrooms?: number | string;
+    type?: string;
+    balcony?: boolean;
+    balconySqft?: string;
+    sqft?: string;
+  };
+}
+
+interface FloorPlan {
+  title: string;
+  viewBox: string;
+  viewBoxWingA?: string;
+  viewBoxWingB?: string;
+  preserveAspectRatio?: string;
+  planImage: string;
+  planImageWingA?: string;
+  planImageWingB?: string;
+  upperPlanImage?: string;
+  lowerPlanImage?: string;
+  pdfPath: string;
+  features: string[];
+  units: FloorUnit[];
+}
+
 interface ProjectHeroProps {
-  HERO_MARKERS: any[];
-  floorData: any[];
-  FLOOR_PATHS: any[];
+  HERO_MARKERS: { label: string; markerElements: React.ReactNode }[];
+  floorData: FloorPlan[];
+  FLOOR_PATHS: { id: number; wing?: string; d: string; transform?: string }[];
   FLOOR_PATHS_VIEWBOX: string;
   heroImageDesktop: string;
   heroImageMobile: string;
@@ -113,7 +145,6 @@ export function ProjectHero({
   const [planHoveredIndex, setPlanHoveredIndex] = useState<number | null>(null);
   const [planSelectedIndex, setPlanSelectedIndex] = useState<number | null>(null);
   const [showUnitDetails, setShowUnitDetails] = useState(false);
-  const [isZoomedOut, setIsZoomedOut] = useState(false);
   const [hoveredMarkerIndex, setHoveredMarkerIndex] = useState<number | null>(null);
   const [terraceType, setTerraceType] = useState<"upper" | "lower">("lower");
 
@@ -140,10 +171,17 @@ export function ProjectHero({
   }, [selectedIndex]);
 
   const currentFloor = selectedIndex !== null ? floorData[selectedIndex] : null;
+  const wingPlan =
+    (selectedWing === "A" && currentFloor?.planImageWingA) ||
+    (selectedWing === "B" && currentFloor?.planImageWingB);
+  const alternatePlan = currentFloor?.title === "Terrace Floor" && projectName === "Rudraksh"
+    ? (terraceType === "upper" ? currentFloor.upperPlanImage : currentFloor.lowerPlanImage)
+    : wingPlan;
+  const planImage = alternatePlan || currentFloor?.planImage;
 
   // Filter units by selected wing
   const currentFilteredUnits = currentFloor
-    ? currentFloor.units.filter((u: any) => {
+    ? currentFloor.units.filter((u) => {
       if (currentFloor.title === "Terrace Floor" && projectName === "Rudraksh") {
         return u.details.terraceType === terraceType;
       }
@@ -168,7 +206,6 @@ export function ProjectHero({
         <picture className="absolute inset-0 block">
           <source media="(min-width: 768px)" srcSet={desktopHeroSrcSet} />
           <source media="(max-width: 767px)" srcSet={mobileHeroSrcSet} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             {...mobileHeroImageProps}
             alt="Mukund Realty Project"
@@ -300,7 +337,7 @@ export function ProjectHero({
 
       {/* 5. SVG OVERLAY: Match image scaling */}
       <div
-        className={`absolute inset-0 z-10 pointer-events-none transition-opacity duration-700 hidden md:block ${isZoomedOut ? "opacity-0" : "opacity-100"}`}
+        className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-700 hidden md:block opacity-100"
       >
         {/* FIX ADDED: 
             1. Changed preserveAspectRatio to 'xMidYMid slice' to match the background Image center alignment.
@@ -411,7 +448,7 @@ export function ProjectHero({
                 {floorData[hoveredIndex].title} {hoveredWing ? `- Wing ${hoveredWing}` : ""}
               </h3>
               <ul className="mb-8 space-y-2">
-                {floorData[hoveredIndex].features.map((feature: any, idx: number) => (
+                {floorData[hoveredIndex].features.map((feature, idx) => (
                   <li key={idx} className="text-base font-light text-gray-500">
                     {feature}
                   </li>
@@ -453,7 +490,6 @@ export function ProjectHero({
                 {/* Header */}
                 <ProjectHeader
                   projectLink={finalLink}
-                  projectName={projectName}
                   onClose={() => { setSelectedIndex(null); setSelectedWing(null); }}
                   hideAmenities={hideAmenities}
                   amenitiesTarget={amenitiesTarget}
@@ -464,26 +500,17 @@ export function ProjectHero({
                 <div className="flex-1 flex items-center justify-center min-h-0 relative px-8 pt-8 pb-4 w-full">
                   {projectName === "Rudraksh" ? (
                     <div className="relative inline-flex items-center justify-center max-w-full max-h-full">
-                      {/* Render Image in flow to strictly dictate the container's precise aspect ratio dimensions */}
-                      {(
-                        currentFloor.title === "Terrace Floor" && projectName === "Rudraksh"
-                          ? (terraceType === "upper" ? currentFloor.upperPlanImage : currentFloor.lowerPlanImage)
-                          : (selectedWing === "A" && currentFloor.planImageWingA) ||
-                          (selectedWing === "B" && currentFloor.planImageWingB) ||
-                          currentFloor.planImage
-                      ) && (
+                      {/* Keep native dimensions so the SVG overlay follows the selected plan. */}
+                      {planImage && (
+                        <picture className="contents">
+                          {alternatePlan && <source srcSet={alternatePlan} />}
                           <img
-                            src={
-                              currentFloor.title === "Terrace Floor" && projectName === "Rudraksh"
-                                ? (terraceType === "upper" ? currentFloor.upperPlanImage : currentFloor.lowerPlanImage)
-                                : (selectedWing === "A" && currentFloor.planImageWingA) ||
-                                (selectedWing === "B" && currentFloor.planImageWingB) ||
-                                currentFloor.planImage
-                            }
+                            src={currentFloor.planImage}
                             alt={`${currentFloor.title} Plan`}
                             className="block max-w-full max-h-full object-contain select-none mix-blend-multiply pointer-events-none z-0"
                           />
-                        )}
+                        </picture>
+                      )}
 
                       {/* Overlay the SVG absolutely. Because the container shrink-wraps the img, the SVG aligns perfectly! */}
                       <svg
@@ -496,9 +523,9 @@ export function ProjectHero({
                         className="absolute inset-0 h-full w-full pointer-events-auto "
                       >
                         <g className="transition-all duration-300">
-                          {currentFilteredUnits.map((unit: any, index: number) => {
+                          {currentFilteredUnits.map((unit) => {
                             // Find original index for handling clicks correctly
-                            const originalIndex = currentFloor.units.findIndex((u: any) => u.id === unit.id);
+                            const originalIndex = currentFloor.units.findIndex((u) => u.id === unit.id);
                             return (
                               <path
                                 key={unit.id}
@@ -534,8 +561,8 @@ export function ProjectHero({
                         className="absolute inset-0 h-full w-full pointer-events-auto "
                       >
                         <g className="transition-all duration-300">
-                          {currentFilteredUnits.map((unit: any, index: number) => {
-                            const originalIndex = currentFloor.units.findIndex((u: any) => u.id === unit.id);
+                          {currentFilteredUnits.map((unit) => {
+                            const originalIndex = currentFloor.units.findIndex((u) => u.id === unit.id);
                             return (
                               <path
                                 key={unit.id}
@@ -558,27 +585,15 @@ export function ProjectHero({
                         </g>
                       </svg>
 
-                      {(
-                        currentFloor.title === "Terrace Floor" && projectName === "Rudraksh"
-                          ? (terraceType === "upper" ? currentFloor.upperPlanImage : currentFloor.lowerPlanImage)
-                          : (selectedWing === "A" && currentFloor.planImageWingA) ||
-                          (selectedWing === "B" && currentFloor.planImageWingB) ||
-                          currentFloor.planImage
-                      ) && (
-                          <Image
-                            width={500}
-                            height={500}
-                            src={
-                              currentFloor.title === "Terrace Floor" && projectName === "Rudraksh"
-                                ? (terraceType === "upper" ? currentFloor.upperPlanImage : currentFloor.lowerPlanImage)
-                                : (selectedWing === "A" && currentFloor.planImageWingA) ||
-                                (selectedWing === "B" && currentFloor.planImageWingB) ||
-                                currentFloor.planImage
-                            }
-                            alt={`${currentFloor.title} Plan`}
-                            className="absolute inset-0 h-full w-full object-contain select-none mix-blend-multiply pointer-events-none z-0"
-                          />
-                        )}
+                      {planImage && (
+                        <Image
+                          width={500}
+                          height={500}
+                          src={planImage}
+                          alt={`${currentFloor.title} Plan`}
+                          className="absolute inset-0 h-full w-full object-contain select-none mix-blend-multiply pointer-events-none z-0"
+                        />
+                      )}
                     </div>
                   )}
                 </div>
@@ -762,7 +777,6 @@ export function ProjectHero({
             <div className="flex-1 bg-white relative flex flex-col h-full shadow-2xl">
               <ProjectHeader
                 projectLink={finalLink}
-                projectName={projectName}
                 onClose={() => setShowUnitDetails(false)}
                 hideAmenities={hideAmenities}
                 amenitiesTarget={amenitiesTarget}
@@ -795,22 +809,15 @@ export function ProjectHero({
   );
 }
 
-const PROJECTS = {
-  ongoing: PROJECTS_LIST.filter((p) => p.type === "ongoing").map((p) => ({ name: p.name, href: p.href })),
-  completed: PROJECTS_LIST.filter((p) => p.type === "completed").map((p) => ({ name: p.name, href: p.href })),
-};
-
 // 1. The Header Component (Redesigned)
 const ProjectHeader = ({
   projectLink,
-  projectName,
   onClose,
   hideAmenities,
   amenitiesTarget = "#amenities",
   accentColor = "#0097DC"
 }: {
   projectLink: string;
-  projectName: string;
   onClose?: () => void;
   hideAmenities?: boolean;
   amenitiesTarget?: string;

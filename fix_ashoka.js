@@ -1,8 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+import fs from "node:fs";
+import path from "node:path";
 
 const updateAshoka = () => {
-    const filePath = path.join(__dirname, 'src/utils/floorMapAshoka.js');
+    const filePath = path.join(import.meta.dirname, 'src/utils/floorMapAshoka.js');
     let content = fs.readFileSync(filePath, 'utf8');
 
     // we will split by '{' and if it contains title and pdfPath (or if it doesn't we add it)

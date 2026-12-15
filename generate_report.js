@@ -1,6 +1,6 @@
-const fs = require('fs');
-const path = require('path');
-const PDFDocument = require('pdfkit');
+import fs from "node:fs";
+import path from "node:path";
+import PDFDocument from "pdfkit";
 
 // ==========================================
 // 1. GLOBAL CONFIGURATION & PLACEHOLDERS
@@ -65,18 +65,6 @@ function addH2(doc, text) {
   doc.restore();
 }
 
-function addH3(doc, text) {
-  if (doc.y > 785.2 - 40) {
-    doc.addPage();
-  } else {
-    doc.moveDown(1);
-  }
-  doc.save();
-  doc.font('Helvetica-Bold').fontSize(10).fillColor('#333333');
-  doc.text(text, { paragraphGap: 4 });
-  doc.restore();
-}
-
 // ==========================================
 // 3. ROBUST MULTI-PAGE TABLE ENGINE
 // ==========================================
@@ -92,8 +80,6 @@ function drawTable(doc, headers, rows, colWidths) {
   
   // Helper to draw a single row with specific fills and borders
   const drawRowBackgroundAndText = (y, items, isHeader, rowIndex) => {
-    let currentX = marginX;
-    
     // 1. Calculate row height (tallest cell)
     let rowHeight = 0;
     items.forEach((item, i) => {
@@ -181,7 +167,7 @@ function drawTable(doc, headers, rows, colWidths) {
 // 4. MAIN PDF GENERATOR SCRIPT
 // ==========================================
 function generateReport() {
-  const outputPath = path.join(__dirname, 'Technical_Handover_Report.pdf');
+  const outputPath = path.join(import.meta.dirname, 'Technical_Handover_Report.pdf');
   
   // Create PDF Document in page-buffering mode to dynamically calculate total pages
   const doc = new PDFDocument({

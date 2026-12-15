@@ -1,6 +1,5 @@
 import { Host_Grotesk } from "next/font/google";
 import "@/styles/globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
 import ScrollToTop from "@/components/ScrollToTop";
 import GlobalWidgets from "@/components/common/GlobalWidgets";
 import { FloorPlanModalProvider } from "@/context/FloorPlanModalContext";

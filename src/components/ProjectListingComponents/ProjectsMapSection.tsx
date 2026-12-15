@@ -180,10 +180,6 @@ const PROJECTS_DATA = [
 
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
-interface ProjectsMapSectionProps {
-    // filterType removed as we will read it internally
-}
-
 export default function ProjectsMapSection() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -209,11 +205,10 @@ export default function ProjectsMapSection() {
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    useEffect(() => {
-        if (displayProjects.length > 0) {
-            setActiveProject(displayProjects[0]);
-        }
-    }, [filterType]);
+    // Reset selection when navigation (including Back/Forward) changes the filter.
+    if (activeProject.type !== filterType && displayProjects.length > 0) {
+        setActiveProject(displayProjects[0]);
+    }
 
     const mapLocations = displayProjects.map(p => ({
         ...p.mapLocation,
@@ -313,13 +308,12 @@ export default function ProjectsMapSection() {
                                 </p>
 
                                 <div className="mt-8 flex justify-start w-full">
-                                    <Link
-                                        href={project.slug}
+                                    <span
                                         className="bg-[#0097DC] hover:bg-[#0085C0] transition-colors text-white text-[15px] font-medium px-8 py-[14px] flex items-center justify-center gap-3  transition-all duration-300  w-full md:w-auto  "
                                     >
                                         <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:rotate-45" />
                                         Explore the Project
-                                    </Link>
+                                    </span>
                                 </div>
                             </div>
                         </Link>

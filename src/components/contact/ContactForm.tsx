@@ -2,7 +2,7 @@
 
 import React from "react";
 import ThankYouModal from "./ThankYouModal";
-import { CMS_BASE_URL } from "@/lib/api";
+import { errorMessage } from "@/utils/errorMessage";
 
 export default function ContactForm() {
     const formTimeRef = React.useRef<number>(Date.now());
@@ -84,10 +84,11 @@ export default function ContactForm() {
 
             setStatus({ loading: false, error: null, success: true });
             setShowModal(true);
-        } catch (error: any) {
+        } catch (error) {
             console.error("Error submitting form:", error);
-            setStatus({ loading: false, error: error.message || "Failed to submit form. Please try again.", success: false });
-            alert(error.message || "Failed to submit form. Please try again.");
+            const message = errorMessage(error) || "Failed to submit form. Please try again.";
+            setStatus({ loading: false, error: message, success: false });
+            alert(message);
         }
     };
 

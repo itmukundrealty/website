@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 
 import { PROJECTS_LIST } from "@/data/projects";
 import Image from "next/image";
@@ -18,7 +18,7 @@ interface ProjectHeaderProps {
   projectName?: string;
 }
 
-const ProjectHeader = ({ projectLink = "/project-enquire", projectName = "Mukund Realty" }: ProjectHeaderProps = {}) => {
+const ProjectHeader = ({ projectLink = "/project-enquire" }: ProjectHeaderProps = {}) => {
   const pathname = usePathname();
   const currentPath = pathname?.split("/")[1] || "";
 

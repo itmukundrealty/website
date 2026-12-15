@@ -1,4 +1,4 @@
-const typicalFloorUnits = [
+export const typicalFloorUnits = [
   {
     id: "S01",
     unitImage: "/floorPlans/Rudrarsh/floorMapAndSpeceficMapImages/floor2/0.png",

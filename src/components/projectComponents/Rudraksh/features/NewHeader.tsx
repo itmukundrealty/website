@@ -66,8 +66,8 @@ export default function NewHeader({
 
     // Listen for floor explorer toggle events
     useEffect(() => {
-        const handleToggle = (e: any) => {
-            setIsExplorerOpen(e.detail.isOpen);
+        const handleToggle = (event: Event) => {
+            if (event instanceof CustomEvent) setIsExplorerOpen(event.detail.isOpen);
         };
         window.addEventListener("floorExplorerToggle", handleToggle);
         return () => window.removeEventListener("floorExplorerToggle", handleToggle);

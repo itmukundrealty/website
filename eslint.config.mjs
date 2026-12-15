@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".open-next/**",
+    ".wrangler/**",
+    // Pre-minified SmoothScroll distribution served unchanged to browsers.
+    "public/smoothScroll.js",
   ]),
 ]);
 

@@ -21,7 +21,7 @@ export default function page() {
                 <MissionStatement
                     text={
                         <>
-                            We're not building just any team.{' '} <br />
+                            We&apos;re not building just any team.{' '} <br />
                             <span className="font-semibold text-[#505153]">
                                 We seek visionaries who shape futures.
                             </span>

@@ -315,6 +315,12 @@ export default function StyledMap({
         return () => window.clearTimeout(timeout);
     }, [center, checkOffscreenPoints, mapInstance, zoom]);
 
+    // The Maps loader can create the namespace before the Size constructor is available.
+    const markerSize = (size: number) =>
+        typeof google !== "undefined" && typeof google.maps?.Size === "function"
+            ? new google.maps.Size(size, size)
+            : undefined;
+
     return (
         <div className={`relative h-full w-full overflow-hidden ${className}`}>
             <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY}>
@@ -332,7 +338,7 @@ export default function StyledMap({
                             position={mainMarkerPosition}
                             icon={{
                                 url: customMarkerImage,
-                                scaledSize: typeof google !== 'undefined' ? new google.maps.Size(50, 50) : undefined
+                                scaledSize: markerSize(50)
                             }}
                         />
                     )}
@@ -353,7 +359,7 @@ export default function StyledMap({
                                     options={{ opacity: isActive ? 1 : 0.5 }}
                                     icon={{
                                         url: loc.markerIcon || customMarkerImage,
-                                        scaledSize: typeof google !== 'undefined' ? new google.maps.Size(isActive ? 60 : 50, isActive ? 60 : 50) : undefined
+                                        scaledSize: markerSize(isActive ? 60 : 50)
                                     }}
                                 />
                             );
@@ -368,7 +374,7 @@ export default function StyledMap({
                                     onClick={() => handlePointClick(loc.mapLink)}
                                     icon={{
                                         url: customMarkerImage,
-                                        scaledSize: typeof google !== 'undefined' ? new google.maps.Size(50, 50) : undefined
+                                        scaledSize: markerSize(50)
                                     }}
                                 />
                             );

@@ -77,7 +77,6 @@ export default function NewLandingHero() {
           <picture className="absolute inset-0 block">
             <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
             <source media="(max-width: 767px)" srcSet={mobileSrcSet} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               {...mobileImageProps}
               alt="Hero Background"

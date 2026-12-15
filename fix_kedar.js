@@ -1,8 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+import fs from "node:fs";
+import path from "node:path";
 
 const updateKedar = () => {
-    const filePath = path.join(__dirname, 'src/utils/floorMapKedar.js');
+    const filePath = path.join(import.meta.dirname, 'src/utils/floorMapKedar.js');
     let content = fs.readFileSync(filePath, 'utf8');
 
     // we will split by '{' and if it contains title and pdfPath, we replace pdfPath

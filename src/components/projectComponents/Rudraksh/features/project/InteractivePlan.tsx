@@ -29,7 +29,7 @@ export function ProjectInteractivePlan() {
 
                         {/* Interactive Hotspots (Mocked based on items) */}
                         <div className="absolute inset-0">
-                            {plan.items.map((item: any) => {
+                            {plan.items.map((item) => {
                                 if (item.data.ref === "leaf" || item.data.ref === "gym" || item.data.ref === "parking" || item.data.ref === "cutlery") {
                                     return (
                                         <motion.div

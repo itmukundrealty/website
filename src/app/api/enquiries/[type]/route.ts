@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { errorMessage } from "@/utils/errorMessage";
 import { CMS_BASE_URL } from "@/lib/api";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
@@ -33,7 +34,7 @@ export async function POST(
                 ? "generalEnquiries"
                 : "projectEnquiries";
 
-            const cleanData: Record<string, any> = {
+            const cleanData: Record<string, unknown> = {
                 name: body.name || "",
                 email: body.email || "",
                 phone: body.phone || "",
@@ -54,8 +55,8 @@ export async function POST(
         }
 
         return NextResponse.json({ error: "Failed to submit enquiry" }, { status: 500 });
-    } catch (error: any) {
+    } catch (error) {
         console.error("Error submitting enquiry:", error);
-        return NextResponse.json({ error: error.message || "Failed to process enquiry" }, { status: 500 });
+        return NextResponse.json({ error: errorMessage(error) || "Failed to process enquiry" }, { status: 500 });
     }
 }

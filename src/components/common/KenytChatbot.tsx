@@ -54,7 +54,7 @@ export function removeKenytChatbot() {
       document.querySelectorAll(selector).forEach((node) => {
         node.remove();
       });
-    } catch (e) {}
+    } catch {}
   });
 
   if (typeof window !== "undefined") {
@@ -63,8 +63,8 @@ export function removeKenytChatbot() {
     );
     keysToRemove.forEach((key) => {
       try {
-        delete (window as any)[key];
-      } catch (e) {}
+        Reflect.deleteProperty(window, key);
+      } catch {}
     });
 
     const globalFns = [
@@ -79,8 +79,8 @@ export function removeKenytChatbot() {
     ];
     globalFns.forEach((fn) => {
       try {
-        delete (window as any)[fn];
-      } catch (e) {}
+        Reflect.deleteProperty(window, fn);
+      } catch {}
     });
   }
 }

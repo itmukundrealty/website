@@ -2,21 +2,18 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { ArrowLeft } from 'lucide-react';
 import { db, storage } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, getDocs, query, where } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { validateUploadFile } from '@/utils/fileValidation';
 
-export const TextInput = ({ label, required = false, type = "text", id, onChange, isTextArea = false, maxWords = 100 }: { label: string, required?: boolean, type?: string, id: string, onChange?: (e: any) => void, isTextArea?: boolean, maxWords?: number }) => {
+export const TextInput = ({ label, required = false, type = "text", id, onChange, isTextArea = false, maxWords = 100 }: { label: string, required?: boolean, type?: string, id: string, onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void, isTextArea?: boolean, maxWords?: number }) => {
     const [hasValue, setHasValue] = useState(false);
     const [wordCount, setWordCount] = useState(0);
-    const [charCount, setCharCount] = useState(0);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const value = e.target.value;
         setHasValue(value.length > 0);
-        setCharCount(value.length);
         if (isTextArea) {
             const words = value.trim().split(/\s+/).filter(Boolean);
             setWordCount(words.length);
@@ -130,11 +127,13 @@ export const SelectInput = ({ label, required = false, id, options, defaultValue
     );
 };
 
+type JobOption = { title: string; heading?: string };
+
 interface FormSectionProps {
-    initialJobs?: any[];
+    initialJobs?: JobOption[];
 }
 
-function buildJobOptions(jobs?: any[]): string[] {
+function buildJobOptions(jobs?: JobOption[]): string[] {
     const defaultOptions = ["General Application"];
     if (jobs && jobs.length > 0) {
         const titles = jobs.map((j) => j.heading || j.title).filter(Boolean);
@@ -247,7 +246,7 @@ export default function FormSection({ initialJobs }: FormSectionProps = {}) {
             // Reset form fields
             (e.target as HTMLFormElement).reset();
 
-        } catch (error: any) {
+        } catch (error) {
             console.error("Error submitting application:", error);
             setSubmitError("Failed to submit application. Please try again.");
         } finally {

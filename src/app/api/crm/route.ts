@@ -78,7 +78,7 @@ export async function POST(request: Request) {
 
         const result = await response.json();
         return NextResponse.json(result);
-    } catch (error: any) {
+    } catch (error) {
         console.error("CRM API Error:", error);
         return NextResponse.json({ error: "Failed to push to CRM" }, { status: 500 });
     }

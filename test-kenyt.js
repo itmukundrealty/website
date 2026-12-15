@@ -1,4 +1,4 @@
-const https = require('https');
+import https from "node:https";
 
 https.get('https://india.kenyt.ai/botapp/ChatbotUI/dist/js/bot-loader.js', (res) => {
   let data = '';

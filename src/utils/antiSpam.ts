@@ -6,7 +6,7 @@ export interface LeadData {
     comments?: string;
     _hp_company?: string;
     _formTime?: number;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export function detectSpamLead(data: LeadData): { isSpam: boolean; reason?: string } {

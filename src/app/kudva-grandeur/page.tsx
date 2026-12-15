@@ -9,7 +9,6 @@ import CTASection from "@/components/projectComponents/Rudraksh/features/project
 import ExperienceSection from "@/components/projectComponents/Rudraksh/features/project/ExperienceSection";
 import FeaturesSection, { FeatureItem } from "@/components/projectComponents/Rudraksh/features/project/FeaturesSection";
 // import { Icons } from "@/components/projectComponents/Rudraksh/features/project/FeatureIcons";
-import { ProjectHero } from "@/components/projectComponents/Rudraksh/features/project/Hero";
 import ProjectHighLiving from "@/components/projectComponents/Rudraksh/features/project/HighLiving";
 import MapSection from "@/components/projectComponents/Rudraksh/MapSection";
 // import PartnerSection from "@/components/projectComponents/Ashoka/PartnerSection";
@@ -156,7 +155,7 @@ export default function page() {
             <div className="">
 
                 <NewHeader projectLink="/project-enquire?project=kudva" projectName="Kudva's Grandeur" floorPlanPdf="/completedFloorplans/Kudva's Grandeur-FloorPlan.pdf" />
-                <CompletedHero title={<>Kudva's Grandeur</>} mobileVariant="topRight" subtitle="" variant="rightCentered" desktopImage="/images/kudvaImages/heroDesk.png" mobileImage="/images/kudvaImages/heroMobile.png" pdfPath="/completedFloorplans/Kudva's Grandeur-FloorPlan.pdf" projectLink="/project-enquire?project=kudva" />
+                <CompletedHero title={<>Kudva&apos;s Grandeur</>} mobileVariant="topRight" subtitle="" variant="rightCentered" desktopImage="/images/kudvaImages/heroDesk.png" mobileImage="/images/kudvaImages/heroMobile.png" pdfPath="/completedFloorplans/Kudva's Grandeur-FloorPlan.pdf" projectLink="/project-enquire?project=kudva" />
                 <ProjectHighLiving data={SECTION_DATA} />
                 <HighlivingSection
                     heading="Refined Commercial Living"

@@ -45,7 +45,7 @@ export default function ProjectHighLiving({ data, accentColor = "#0097DC" }: Pro
     useEffect(() => {
         if (!containerRef.current || !data || data.length === 0) return;
 
-        let mm = gsap.matchMedia();
+        const mm = gsap.matchMedia();
 
         mm.add("(min-width: 1024px)", () => {
             const tl = gsap.timeline({

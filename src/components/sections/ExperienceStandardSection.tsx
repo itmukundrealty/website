@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import type { YouTubePlayer } from "@/types/youtube";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperClass } from 'swiper';
 import { Autoplay, EffectFade } from 'swiper/modules';
@@ -41,7 +42,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
     const [isMobile, setIsMobile] = useState(false);
 
     const iframeRefs = useRef<Map<string | number, HTMLIFrameElement>>(new Map());
-    const playerInstances = useRef<Map<string | number, any>>(new Map());
+    const playerInstances = useRef<Map<string | number, YouTubePlayer>>(new Map());
     const isVideoPlayingRef = useRef<boolean>(false);
 
     const pauseAllVideos = useCallback(() => {
@@ -143,7 +144,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
 
     // Load YouTube IFrame API and hook into players for official event delivery
     useEffect(() => {
-        if (typeof window !== 'undefined' && !(window as any).YT) {
+        if (typeof window !== 'undefined' && !window.YT) {
             const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
             if (!existingScript) {
                 const tag = document.createElement('script');
@@ -154,7 +155,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
         }
 
         const initPlayers = () => {
-            const YT = (window as any).YT;
+            const YT = window.YT;
             if (!YT || !YT.Player) return;
 
             iframeRefs.current.forEach((iframe, id) => {
@@ -163,7 +164,7 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
                 try {
                     const player = new YT.Player(iframe, {
                         events: {
-                            onStateChange: (event: any) => {
+                            onStateChange: (event) => {
                                 const state = event.data;
                                 if (state === 1 || state === 3) {
                                     onVideoStateChange(true);
@@ -178,11 +179,11 @@ export default function ExperienceStandardSection({ initialTestimonials }: Exper
             });
         };
 
-        if ((window as any).YT && (window as any).YT.Player) {
+        if (window.YT?.Player) {
             initPlayers();
         } else if (typeof window !== 'undefined') {
-            const prevHandler = (window as any).onYouTubeIframeAPIReady;
-            (window as any).onYouTubeIframeAPIReady = () => {
+            const prevHandler = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
                 if (typeof prevHandler === 'function') prevHandler();
                 initPlayers();
             };

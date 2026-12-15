@@ -47,7 +47,7 @@ export default function DesignedForMatters() {
                         transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
                         className="text-white/90 text-lg md:text-3xl xl:text-4xl font-light   mb-10 max-w-xs md:max-w-lg"
                     >
-                        A commitment to crafting environments for life's most meaningful moments.
+                        A commitment to crafting environments for life&apos;s most meaningful moments.
                     </motion.p>
                     <button className="px-6 py-3 md:px-6 md:py-4 bg-white text-[#0097DC] font-bold text-lg hover:bg-[#0C9CDE] hover:text-white transition-colors cursor-pointer">
                       <Link href="/contact">

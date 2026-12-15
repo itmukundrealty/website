@@ -118,7 +118,6 @@ export default function CareerOpportunities({ jobs }: CareerOpportunitiesProps) 
     });
 
     const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
-    const [currentSlide, setCurrentSlide] = useState(0);
     const [isBeginning, setIsBeginning] = useState(true);
     const [isEnd, setIsEnd] = useState(false);
 
@@ -170,7 +169,6 @@ export default function CareerOpportunities({ jobs }: CareerOpportunitiesProps) 
                         setIsEnd(swiper.isEnd);
                     }}
                     onSlideChange={(swiper) => {
-                        setCurrentSlide(swiper.activeIndex);
                         setIsBeginning(swiper.isBeginning);
                         setIsEnd(swiper.isEnd);
                     }}
