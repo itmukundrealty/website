@@ -98,21 +98,40 @@ export default function KenytChatbot({ botId }: KenytChatbotProps) {
     // Let it finish sizing before the first paint, with a fail-open timeout.
     document.body.dataset.loadingChat = "";
     let settle: number | undefined;
+    let initialized = false;
     const reveal = () => {
       delete document.body.dataset.loadingChat;
+      window.removeEventListener("message", onReady);
       document.removeEventListener("load", onLoad, true);
       window.clearTimeout(settle);
       window.clearTimeout(fallback);
     };
+    // The document can load before the conversation data arrives. Only
+    // accept the readiness signal from the active provider iframe.
+    const onReady = (event: MessageEvent) => {
+      if (initialized || event.origin !== "https://india.kenyt.ai") return;
+      const frame = document.querySelector<HTMLIFrameElement>("iframe#kenytChatWindow");
+      if (!frame?.contentWindow || event.source !== frame.contentWindow) return;
+      let message = event.data;
+      if (typeof message === "string") {
+        try { message = JSON.parse(message); } catch { return; }
+      }
+      if (message?.type !== "kenytInitialize") return;
+      initialized = true;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(reveal, 220);
+    };
     const onLoad = (event: Event) => {
       // Kenyt creates an empty frame before navigating to the chat URL.
-      if (event.target instanceof HTMLIFrameElement &&
+      if (!initialized && event.target instanceof HTMLIFrameElement &&
           event.target.id === "kenytChatWindow" && event.target.src.startsWith("https://")) {
         window.clearTimeout(settle);
-        settle = window.setTimeout(reveal, 250);
+        // Also work with widget versions that omit the readiness signal.
+        settle = window.setTimeout(reveal, 1600);
       }
     };
     const fallback = window.setTimeout(reveal, 6000);
+    window.addEventListener("message", onReady);
     document.addEventListener("load", onLoad, true);
 
     // 2. Create the script element
