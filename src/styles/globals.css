@@ -61,6 +61,11 @@ body {
   font-family: var(--font-host), ui-sans-serif, system-ui;
 }
 
+/* Reserve the existing overlay until the chat document has loaded. */
+body[data-loading-chat] iframe#kenytChatWindow {
+  display: none !important;
+}
+
 /* Fix for broken Kenyt chatbot initialization (hides empty transparent shadowed divs) */
 #kenytBubbleContainer:not(:has(iframe)),
 #messageWrapperBox:not(:has(iframe)),

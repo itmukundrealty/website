@@ -1,47 +1,52 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { invalidateServerCache } from "@/lib/server-api";
 
-async function handleRevalidation(req: NextRequest) {
-    let secret = "";
-    const tags: string[] = [];
-    const paths: string[] = [];
+export async function POST(req: NextRequest) {
+    const secret = process.env.REVALIDATION_SECRET;
+    const signature = req.headers.get("x-mukund-signature") ?? "";
+    const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!secret || !/^[a-f0-9]{64}$/.test(signature)) return unauthorized();
 
-    const url = new URL(req.url);
-    const querySecret = url.searchParams.get("secret");
-    const queryTag = url.searchParams.get("tag");
-    const queryPath = url.searchParams.get("path");
-
-    if (querySecret) secret = querySecret;
-    if (queryTag) tags.push(...queryTag.split(",").map((t) => t.trim()).filter(Boolean));
-    if (queryPath) paths.push(...queryPath.split(",").map((p) => p.trim()).filter(Boolean));
-
-    if (req.method === "POST") {
-        try {
-            const body = (await req.json()) as Record<string, unknown> | null;
-            if (body && typeof body === "object") {
-                if (typeof body.secret === "string") secret = body.secret;
-                if (typeof body.tag === "string") tags.push(body.tag.trim());
-                if (Array.isArray(body.tags)) tags.push(...body.tags.map((t) => String(t).trim()));
-                if (typeof body.path === "string") paths.push(body.path.trim());
-                if (Array.isArray(body.paths)) paths.push(...body.paths.map((p) => String(p).trim()));
-            }
-        } catch {
-            // Body was not JSON, fallback to query parameters
+    if (!req.body) return unauthorized();
+    const reader = req.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 16384) {
+            await reader.cancel();
+            return NextResponse.json({ error: "Payload too large" }, { status: 413 });
         }
+        chunks.push(value);
+    }
+    const body = Buffer.concat(chunks);
+    const expected = createHmac("sha256", secret).update(body).digest();
+    if (!timingSafeEqual(expected, Buffer.from(signature, "hex"))) return unauthorized();
+
+    let data;
+    try {
+        data = JSON.parse(body.toString("utf8"));
+    } catch {
+        return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const { issuedAt, tags, paths } = data ?? {};
+    if (!Number.isSafeInteger(issuedAt) || Math.abs(Date.now() - issuedAt) > 300_000) {
+        return unauthorized();
+    }
+    if (
+        !Array.isArray(tags) || !Array.isArray(paths) || !(tags.length + paths.length) ||
+        tags.length + paths.length > 64 ||
+        !tags.every(t => typeof t === "string" && /^[\w-]{1,256}$/.test(t)) ||
+        !paths.every(p => typeof p === "string" && /^\/(?:[\w-]+(?:\/[\w-]+)*)?$/.test(p))
+    ) {
+        return NextResponse.json({ error: "Invalid cache targets" }, { status: 400 });
     }
 
-    if (!process.env.REVALIDATION_SECRET || secret !== process.env.REVALIDATION_SECRET) {
-        return NextResponse.json({ error: "Invalid revalidation secret token" }, { status: 401 });
-    }
-
-    if (!tags.length && !paths.length) {
-        return NextResponse.json(
-            { error: "Must provide at least one 'tag' or 'path' to revalidate" },
-            { status: 400 }
-        );
-    }
-
+    let failed = false;
     const revalidatedTags: string[] = [];
     const revalidatedPaths: string[] = [];
 
@@ -53,6 +58,7 @@ async function handleRevalidation(req: NextRequest) {
         try {
             edgeCacheCleared = await invalidateServerCache(uniqueTags, uniquePaths);
         } catch (err) {
+            failed = true;
             console.error("Failed to invalidate Cloudflare edge cache:", err);
         }
     }
@@ -62,6 +68,7 @@ async function handleRevalidation(req: NextRequest) {
             revalidateTag(tag, { expire: 0 });
             revalidatedTags.push(tag);
         } catch (err) {
+            failed = true;
             console.error(`Failed to revalidate tag '${tag}':`, err);
         }
     }
@@ -71,8 +78,13 @@ async function handleRevalidation(req: NextRequest) {
             revalidatePath(path);
             revalidatedPaths.push(path);
         } catch (err) {
+            failed = true;
             console.error(`Failed to revalidate path '${path}':`, err);
         }
+    }
+
+    if (failed) {
+        return NextResponse.json({ error: "Refresh incomplete" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -82,12 +94,4 @@ async function handleRevalidation(req: NextRequest) {
         edgeCacheCleared,
         now: Date.now(),
     });
-}
-
-export async function GET(req: NextRequest) {
-    return handleRevalidation(req);
-}
-
-export async function POST(req: NextRequest) {
-    return handleRevalidation(req);
 }

@@ -94,6 +94,27 @@ export default function KenytChatbot({ botId }: KenytChatbotProps) {
     // 1. Clean up any previous bot instance
     removeKenytChatbot();
 
+    // The cross-origin frame initially lays out an empty conversation.
+    // Let it finish sizing before the first paint, with a fail-open timeout.
+    document.body.dataset.loadingChat = "";
+    let settle: number | undefined;
+    const reveal = () => {
+      delete document.body.dataset.loadingChat;
+      document.removeEventListener("load", onLoad, true);
+      window.clearTimeout(settle);
+      window.clearTimeout(fallback);
+    };
+    const onLoad = (event: Event) => {
+      // Kenyt creates an empty frame before navigating to the chat URL.
+      if (event.target instanceof HTMLIFrameElement &&
+          event.target.id === "kenytChatWindow" && event.target.src.startsWith("https://")) {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(reveal, 250);
+      }
+    };
+    const fallback = window.setTimeout(reveal, 6000);
+    document.addEventListener("load", onLoad, true);
+
     // 2. Create the script element
     const script = document.createElement("script");
     script.id = `kenyt-chatbot-${botId}`;
@@ -108,6 +129,7 @@ export default function KenytChatbot({ botId }: KenytChatbotProps) {
 
     // 4. Cleanup when navigating away or unmounting
     return () => {
+      reveal();
       removeKenytChatbot();
     };
   }, [botId]);

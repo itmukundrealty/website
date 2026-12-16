@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 export default function ScrollToTop() {
   const pathname = usePathname();
 
+  const mounted = useRef(false);
+
   useEffect(() => {
-    // Reset native window scroll
+    if (!mounted.current) {
+      mounted.current = true;
+      // Keep any scroll that happened while the page became interactive.
+      window.dispatchEvent(new Event("site-interactive"));
+      return;
+    }
     window.scrollTo(0, 0);
   }, [pathname]);
 

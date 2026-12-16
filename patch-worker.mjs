@@ -146,18 +146,21 @@ fs.copyFileSync(
 );
 
 // Preserve OpenNext's named exports and route every non-document request unchanged.
+const bootstrap = fs.readFileSync(path.join(import.meta.dirname, "mobile-start.js"), "utf8");
 const originalWorker = path.join(import.meta.dirname, ".open-next/open-next-worker.js");
 const buildId = fs.readFileSync(path.join(import.meta.dirname, ".next/BUILD_ID"), "utf8").trim();
 if (!fs.readFileSync(workerJsPath, "utf8").includes("import { projectDocument }")) {
   fs.renameSync(workerJsPath, originalWorker);
   fs.writeFileSync(workerJsPath, `import worker from "./open-next-worker.js";
 import { projectDocument } from "../project-cache.mjs";
+import { mobileDocument } from "../mobile-document.mjs";
 export * from "./open-next-worker.js";
 export default {
   ...worker,
-  fetch(request, env, ctx) {
-    return projectDocument(request, ctx, ${JSON.stringify(buildId)},
+  async fetch(request, env, ctx) {
+    const response = await projectDocument(request, ctx, ${JSON.stringify(buildId)},
       () => worker.fetch(request, env, ctx), caches.default);
+    return mobileDocument(request, response, ${JSON.stringify(bootstrap)});
   }
 };
 `);
