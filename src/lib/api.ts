@@ -1,3 +1,5 @@
+import { teamImageUrl } from "./team-image";
+
 export interface TeamMember {
     id: string; // CMS uses string IDs (Firebase)
     name: string;
@@ -182,7 +184,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
                     id: item.id,
                     name: item.name,
                     role: item.position || item.role || 'Team Member',
-                    img: normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE),
+                    img: teamImageUrl(normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE)),
                 }));
             }
         }
@@ -201,7 +203,7 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
                     id: docSnap.id,
                     name: item.name,
                     role: item.position || item.role || 'Team Member',
-                    img: normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE),
+                    img: teamImageUrl(normalizeImageUrl(item.imageUrl || item.img, DEFAULT_PLACEHOLDER_IMAGE)),
                 });
             });
             return list;

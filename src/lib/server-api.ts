@@ -1,3 +1,4 @@
+import { teamImageUrl } from "./team-image";
 import { unstable_cache } from "next/cache";
 import {
     Blog,
@@ -134,7 +135,7 @@ export async function invalidateServerCache(tags: string[], paths: string[] = []
             keysToDelete.add(`announcement-detail-${tag.slice(13)}-v2`);
             keysToDelete.add("announcements-list-v2");
         } else if (tag === "team") {
-            keysToDelete.add("team-list-v2");
+            keysToDelete.add("team-list-v3");
         } else if (tag === "testimonials") {
             keysToDelete.add("testimonials-list-v2");
         } else if (tag === "careers" || tag === "jobs") {
@@ -152,7 +153,7 @@ export async function invalidateServerCache(tags: string[], paths: string[] = []
             keysToDelete.add("blogs-list-v2");
             keysToDelete.add("testimonials-list-v2");
         } else if (p === "/about") {
-            keysToDelete.add("team-list-v2");
+            keysToDelete.add("team-list-v3");
         } else if (p === "/insights" || p === "/insight-lists") {
             keysToDelete.add("blogs-list-v2");
             keysToDelete.add("announcements-list-v2");
@@ -574,12 +575,12 @@ function mapTeamMember(item: RawRecord): TeamMember {
         id: asString(item.id),
         name: asString(item.name),
         role: asOptionalString(item.position) || asOptionalString(item.role) || "Team Member",
-        img: normalizeImageUrl(asOptionalString(item.imageUrl) || asOptionalString(item.img), DEFAULT_PLACEHOLDER_IMAGE),
+        img: teamImageUrl(normalizeImageUrl(asOptionalString(item.imageUrl) || asOptionalString(item.img), DEFAULT_PLACEHOLDER_IMAGE)),
     };
 }
 
 async function fetchTeamMembersFromSource(): Promise<TeamMember[]> {
-    return withEdgeCache("team-list-v2", EDGE_CACHE_TTL, async () => {
+    return withEdgeCache("team-list-v3", EDGE_CACHE_TTL, async () => {
         try {
             const res = await fetchWithTimeout(`${CMS_BASE_URL}/api/team`, cmsFetchOptions(["team"]));
             if (res.ok) {
@@ -607,7 +608,7 @@ async function fetchTeamMembersFromSource(): Promise<TeamMember[]> {
 
 export const getCachedTeamMembers = cachedServerQuery(
     fetchTeamMembersFromSource,
-    ["team-list-cache-v2"],
+    ["team-list-cache-v3"],
     ["team"]
 );
 
