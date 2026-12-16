@@ -38,12 +38,18 @@
     pending = button;
   }
   window.addEventListener("click", onClick, true);
-  window.addEventListener("site-interactive", () => {
+  // The project filters hydrate inside their own Suspense boundary.
+  const projects = location.pathname === "/projects";
+  window.addEventListener(projects ? "projects-interactive" : "site-interactive", () => {
     window.removeEventListener("click", onClick, true);
     if (pending?.isConnected) pending.click();
   }, { once: true });
   for (const type of ["pointerdown", "keydown", "scroll"]) {
     window.addEventListener(type, activate, options);
+  }
+  if (projects) {
+    // Let the first project image paint before the interactive map starts.
+    window.addEventListener("load", () => requestAnimationFrame(() => requestAnimationFrame(activate)), options);
   }
   window.addEventListener("animationend", event => {
     if (["hero-heading", "project-heading"].includes(event.animationName)) activate();

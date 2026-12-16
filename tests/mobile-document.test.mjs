@@ -19,28 +19,34 @@ test("desktop HTML, RSC data, forms and API responses keep their original body",
   }
 });
 
-test("an early mobile tap activates only local chunks and replays the button once", () => {
-  const source = readFileSync(new URL("../mobile-start.js", import.meta.url), "utf8");
-  const loaded = [];
-  const slots = ["/_next/static/chunks/main.js", "https://example.com/foreign.js"].map(nextChunk => ({
-    dataset: { nextChunk },
-    replaceWith: script => loaded.push(script.src),
-  }));
-  const window = new EventTarget();
-  const document = {
-    readyState: "interactive",
-    querySelectorAll: () => slots,
-    createElement: () => ({}),
-  };
-  runInNewContext(source, { document, window, AbortController, setTimeout, clearTimeout });
-  let clicks = 0;
-  const button = { isConnected: true, closest: () => null, click: () => clicks++ };
-  window.closest = () => button;
-  window.dispatchEvent(new Event("pointerdown"));
-  window.dispatchEvent(new Event("click"));
-  assert.equal(clicks, 0);
-  window.dispatchEvent(new Event("site-interactive"));
-  window.dispatchEvent(new Event("site-interactive"));
-  assert.equal(clicks, 1);
-  assert.deepEqual(loaded, ["/_next/static/chunks/main.js"]);
-});
+for (const pathname of ["/", "/projects"]) {
+  test("first tap loads local chunks and waits for the relevant controls on " + pathname, () => {
+    const source = readFileSync(new URL("../mobile-start.js", import.meta.url), "utf8");
+    const loaded = [];
+    const slots = ["/_next/static/chunks/main.js", "https://example.com/foreign.js"].map(nextChunk => ({
+      dataset: { nextChunk },
+      replaceWith: script => loaded.push(script.src),
+    }));
+    const window = new EventTarget();
+    const document = {
+      readyState: "interactive",
+      querySelectorAll: () => slots,
+      createElement: () => ({}),
+    };
+    runInNewContext(source, { document, window, location: { pathname }, AbortController, setTimeout, clearTimeout });
+    let clicks = 0;
+    const button = { isConnected: true, closest: () => null, click: () => clicks++ };
+    window.closest = () => button;
+    window.dispatchEvent(new Event("pointerdown"));
+    window.dispatchEvent(new Event("click"));
+    assert.equal(clicks, 0);
+    window.dispatchEvent(new Event("site-interactive"));
+    if (pathname === "/projects") {
+      assert.equal(clicks, 0);
+      window.dispatchEvent(new Event("projects-interactive"));
+    }
+    window.dispatchEvent(new Event("site-interactive"));
+    assert.equal(clicks, 1);
+    assert.deepEqual(loaded, ["/_next/static/chunks/main.js"]);
+  });
+}

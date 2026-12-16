@@ -178,19 +178,16 @@ const PROJECTS_DATA = [
     },
 ];
 
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
-export default function ProjectsMapSection() {
-    const searchParams = useSearchParams();
+export default function ProjectsMapSection({ filterType }: { filterType: "ongoing" | "completed" }) {
     const router = useRouter();
     const pathname = usePathname();
-    const typeParam = searchParams.get("type");
-    const filterType = (typeParam === "completed" || typeParam === "ongoing") ? typeParam : "ongoing";
 
     const displayProjects = PROJECTS_DATA.filter((p) => p.type === filterType);
 
     const handleToggle = (type: "ongoing" | "completed") => {
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(window.location.search);
         params.set("type", type);
         router.push(`${pathname}?${params.toString()}`, { scroll: false });
     };
@@ -199,6 +196,7 @@ export default function ProjectsMapSection() {
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
+        window.dispatchEvent(new Event("projects-interactive"));
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
         checkMobile();
         window.addEventListener('resize', checkMobile);
@@ -270,9 +268,10 @@ export default function ProjectsMapSection() {
             {/* 3. Replaced inner scrolling with a negative top margin to pull this content OVER the sticky map */}
             <div className="relative z-10 w-full max-w-[550px] -mt-[100vh] px-6 md:px-12 py-32 lg:ml-10 xl:ml-32 pb-[20vh]">
                 <div className="flex flex-col gap-20">
-                    {displayProjects.map((project) => (
+                    {displayProjects.map((project, index) => (
                         <Link
                             href={project.slug}
+                            prefetch={false}
                             key={project.id}
                             className="flex flex-col w-full cursor-pointer group"
                             onClick={() => setActiveProject(project)}
@@ -282,6 +281,8 @@ export default function ProjectsMapSection() {
                             <div className="w-full relative aspect-[16/10] overflow-hidden">
                                 <Image
                                     src={project.image}
+                                    preload={index === 0}
+                                    sizes="(max-width: 550px) calc(100vw - 48px), (max-width: 1023px) 502px, 454px"
                                     alt={project.name}
                                     fill
                                     className="object-cover transition-transform duration-700 group-hover:scale-105"

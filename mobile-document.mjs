@@ -1,6 +1,6 @@
-// Only pages with a server-rendered hero and CSS entrance animation.
+// Pages with server-rendered heroes or a preloaded lead project card.
 const pages = new Set([
-  "/", "/rudraksh", "/kedar", "/ashoka-business-center", "/kailash",
+  "/", "/projects", "/rudraksh", "/kedar", "/ashoka-business-center", "/kailash",
   "/ajanta-business-center", "/bhargavi-gloria-residency", "/evanna-homes",
   "/gokuldham", "/kudva-grandeur", "/madhuban-apartments", "/mathura-residency",
   "/mukund-sadan", "/nandagokul-apartments", "/nandadeep-apartments",

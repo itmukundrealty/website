@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header"
+import Header from "@/components/layout/Header";
 
 import ProjectsMapSection from "@/components/ProjectListingComponents/ProjectsMapSection";
 import { PAGE_METADATA } from "@/lib/seo";
@@ -8,16 +9,17 @@ import { PAGE_METADATA } from "@/lib/seo";
 export const dynamic = 'force-dynamic';
 export const metadata = PAGE_METADATA.projects;
 
-import { Suspense } from "react";
-
-export default function page() {
+export default async function ProjectsPage({ searchParams }: PageProps<"/projects">) {
+    // Resolve the selected cards before sending the footer to the browser.
+    const { type } = await searchParams;
+    const selected = Array.isArray(type) ? type[0] : type;
     return (
         <div>
             <Header />
             <Suspense fallback={<div>Loading projects...</div>}>
-                <ProjectsMapSection />
+                <ProjectsMapSection filterType={selected === "completed" ? "completed" : "ongoing"} />
+                <Footer />
             </Suspense>
-            <Footer />
         </div>
     );
 }
