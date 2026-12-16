@@ -97,12 +97,12 @@ export default function Footer({ blogTitle }: FooterProps = {}) {
                         {/* Column 1: Logo & Contact */}
                         <div className="md:col-span-12 lg:col-span-4 flex flex-col">
                             <Link href="/" className="mb-8 md:mb-10">
-                                <Image src="/icons/logo.svg" alt="Mukund Realty" width={220} height={80} className="object-contain" />
+                                <Image unoptimized src="/icons/logo.svg" alt="Mukund Realty" width={220} height={80} className="object-contain" />
                             </Link>
 
                             <div className="space-y-6 md:space-y-5 lg:pl-1 mt-2">
                                 <div className="flex gap-4 md:gap-5 items-start">
-                                    <Image src="/icons/locationIcon.svg" alt="Location" width={18} height={18} className="text-[#009FE3] mt-7 shrink-0 " />
+                                    <Image unoptimized src="/icons/locationIcon.svg" alt="Location" width={18} height={18} className="text-[#009FE3] mt-7 shrink-0 " />
                                     <p className="text-[18px] leading-relaxed max-w-[280px] text-[#1a1a1a]">
                                         Suprabhath Building,<br />
                                         1st Floor Bejai Kapikad Road,<br />
@@ -185,7 +185,7 @@ export default function Footer({ blogTitle }: FooterProps = {}) {
                     {/* Logo centered */}
                     <div className="mb-10 w-full flex justify-center">
                         <Link href="/">
-                            <Image src="/icons/logo.svg" alt="Mukund Realty" width={180} height={60} className="object-contain" />
+                            <Image unoptimized src="/icons/logo.svg" alt="Mukund Realty" width={180} height={60} className="object-contain" />
                         </Link>
                     </div>
 
@@ -275,7 +275,7 @@ export default function Footer({ blogTitle }: FooterProps = {}) {
                         <h2 className="text-[11px] text-slate-500 uppercase tracking-widest font-normal mb-8">GET IN TOUCH</h2>
                         <div className="space-y-6 w-full max-w-[320px]">
                             <div className="flex gap-5 items-start">
-                                    <Image src="/icons/locationIcon.svg" alt="Location" width={18} height={18} className="text-[#009FE3] mt-7 shrink-0 " />
+                                    <Image unoptimized src="/icons/locationIcon.svg" alt="Location" width={18} height={18} className="text-[#009FE3] mt-7 shrink-0 " />
                                 <p className="text-[13px] leading-relaxed text-[#1a1a1a]">
                                     Suprabhath Building, 1st Floor Bejai Kapikad Road, Mangalore - 575 004, India
                                 </p>

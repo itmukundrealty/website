@@ -282,6 +282,7 @@ export default function ProjectsMapSection({ filterType }: { filterType: "ongoin
                                 <Image
                                     src={project.image}
                                     preload={index === 0}
+                                    fetchPriority={index === 0 ? "high" : "auto"}
                                     sizes="(max-width: 550px) calc(100vw - 48px), (max-width: 1023px) 502px, 454px"
                                     alt={project.name}
                                     fill

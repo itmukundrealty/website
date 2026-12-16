@@ -15,6 +15,8 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
     const selected = Array.isArray(type) ? type[0] : type;
     return (
         <div>
+            <link rel="preconnect" href="https://maps.googleapis.com" />
+            <link rel="preconnect" href="https://maps.gstatic.com" />
             <Header />
             <Suspense fallback={<div>Loading projects...</div>}>
                 <ProjectsMapSection filterType={selected === "completed" ? "completed" : "ongoing"} />

@@ -89,7 +89,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
           {/* Logo Section */}
           <Link prefetch={false} href="/" className="z-50 relative">
             <div className="relative w-32 md:w-36 md:w-40 h-auto aspect-[3/1]">
-              <Image width={500} height={500} src={isScrolled ? "/icons/logo.svg" : (isLight ? "/logo/whiteLogo.svg" : "/icons/logo.svg")} alt="Mukund Realty" className="object-contain w-full h-full" />
+              <Image unoptimized width={500} height={500} src={isScrolled ? "/icons/logo.svg" : (isLight ? "/logo/whiteLogo.svg" : "/icons/logo.svg")} alt="Mukund Realty" className="object-contain w-full h-full" />
             </div>
           </Link>
 
@@ -218,7 +218,7 @@ const ProjectHeader = ({ variant = 'dark' }: HeaderProps) => {
             {/* Mobile Header */}
             <div className="flex justify-between items-center p-6 md:p-12 border-b border-gray-50">
               <div className="w-32">
-                <Image width={500} height={500} src="/icons/logo.svg" alt="Mukund Realty" className="w-full object-contain" />
+                <Image unoptimized width={500} height={500} src="/icons/logo.svg" alt="Mukund Realty" className="w-full object-contain" />
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
