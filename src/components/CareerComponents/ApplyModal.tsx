@@ -5,7 +5,7 @@ import { TextInput, SelectInput } from './FormSection';
 import { motion, AnimatePresence } from 'framer-motion';
 import { db, storage } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, getDocs, query, where } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes } from 'firebase/storage';
 import { validateUploadFile } from '@/utils/fileValidation';
 
 interface ApplyModalProps {
@@ -91,9 +91,10 @@ export default function ApplyModal({ isOpen, onClose, jobTitle = "" }: ApplyModa
                 }
 
                 // Upload file to Firebase Storage with sanitized name
-                const storageRef = ref(storage, `career_cvs/${Date.now()}_${validation.safeName}`);
-                const snapshot = await uploadBytes(storageRef, file);
-                cvUrl = await getDownloadURL(snapshot.ref);
+                const storageRef = ref(storage, `career_cvs/${crypto.randomUUID()}_${validation.safeName}`);
+                const snapshot = await uploadBytes(storageRef, file, { contentType: validation.contentType });
+                // The CMS resolves this path with the signed-in staff session.
+                cvUrl = snapshot.ref.fullPath;
             }
 
             // Save to Firestore

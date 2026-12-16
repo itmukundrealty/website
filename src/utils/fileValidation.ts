@@ -4,17 +4,20 @@
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".jpg", ".jpeg", ".png"];
+const FILE_TYPES: Record<string, string> = {
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+};
 
-const ALLOWED_MIME_TYPES = [
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "image/jpeg",
-    "image/png",
-];
+const ALLOWED_EXTENSIONS = Object.keys(FILE_TYPES);
 
-export function validateUploadFile(file: File): { valid: boolean; error?: string; safeName?: string } {
+const ALLOWED_MIME_TYPES = Object.values(FILE_TYPES);
+
+export function validateUploadFile(file: File): { valid: boolean; error?: string; safeName?: string; contentType?: string } {
     if (!file) {
         return { valid: false, error: "No file selected" };
     }
@@ -42,5 +45,5 @@ export function validateUploadFile(file: File): { valid: boolean; error?: string
     const baseName = file.name.slice(0, dotIndex).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
     const safeName = `${baseName || "upload"}${ext}`;
 
-    return { valid: true, safeName };
+    return { valid: true, safeName, contentType: file.type.toLowerCase() || FILE_TYPES[ext] };
 }

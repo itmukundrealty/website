@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { db, storage } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, getDocs, query, where } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes } from 'firebase/storage';
 import { validateUploadFile } from '@/utils/fileValidation';
 
 export const TextInput = ({ label, required = false, type = "text", id, onChange, isTextArea = false, maxWords = 100 }: { label: string, required?: boolean, type?: string, id: string, onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void, isTextArea?: boolean, maxWords?: number }) => {
@@ -219,9 +219,10 @@ export default function FormSection({ initialJobs }: FormSectionProps = {}) {
                 }
 
                 // Upload file to Firebase Storage with sanitized name
-                const storageRef = ref(storage, `career_cvs/${Date.now()}_${validation.safeName}`);
-                const snapshot = await uploadBytes(storageRef, file);
-                cvUrl = await getDownloadURL(snapshot.ref);
+                const storageRef = ref(storage, `career_cvs/${crypto.randomUUID()}_${validation.safeName}`);
+                const snapshot = await uploadBytes(storageRef, file, { contentType: validation.contentType });
+                // The CMS resolves this path with the signed-in staff session.
+                cvUrl = snapshot.ref.fullPath;
             }
 
             // Save to Firestore
