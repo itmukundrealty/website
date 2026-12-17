@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Match these before the host redirect so old apex URLs need only one hop.
+      {
+        source: "/gokuldham.html",
+        destination: "https://www.mukundmgmrealty.com/gokuldham",
+        permanent: true,
+      },
+      ...[1, 2, 3, 4, 5].map((number) => ({
+        source: "/sitemap" + number + ".xml",
+        destination: "https://www.mukundmgmrealty.com/sitemap.xml",
+        permanent: true,
+      })),
       {
         source: "/disclaimers",
         destination: "/privacy-policy",
