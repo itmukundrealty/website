@@ -1,5 +1,6 @@
 "use client";
 
+import { submitEnquiry } from "@/lib/submit-enquiry";
 import { useSearchParams } from "next/navigation";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import { ChevronDown } from "lucide-react";
@@ -148,16 +149,10 @@ function EnquireProjectContent() {
     console.log("Submitting to CMS:", "/api/enquiries/project");
     try {
       // 1. Submit to internal API
-      const response = await fetch("/api/enquiries/project", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          _hp_company: honeypot,
-          _formTime: formTimeRef.current,
-        }),
+      const response = await submitEnquiry("project", {
+        ...formData,
+        _hp_company: honeypot,
+        _formTime: formTimeRef.current,
       });
 
       if (!response.ok) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { submitEnquiry } from "@/lib/submit-enquiry";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -170,36 +171,6 @@ export default function FloorPlanDownloadModal() {
         }
     };
 
-    // Save lead to Firestore projectEnquiries collection
-    const saveToFirestore = async (leadData: { 
-        name: string; 
-        email: string; 
-        phone: string; 
-        project: string; 
-        pdfUrl: string;
-        fileName?: string;
-    }) => {
-        try {
-            const { db, collection, addDoc } = await import("@/lib/firebase");
-            await addDoc(collection(db, "projectEnquiries"), {
-                name: leadData.name,
-                email: leadData.email,
-                phone: leadData.phone,
-                project: leadData.project,
-                enquiryType: "floorplan_download",
-                downloadedFile: leadData.pdfUrl,
-                fileName: leadData.fileName || leadData.pdfUrl?.split("/").pop() || "Floorplan.pdf",
-                source: "Floor Plan Download",
-                message: `Floor Plan Download: ${leadData.project} (${leadData.fileName || "Architectural Layout"})`,
-                pageUrl: typeof window !== "undefined" ? window.location.href : "",
-                consent: true,
-                createdAt: new Date().toISOString(),
-            });
-        } catch (error) {
-            console.error("Firestore enquiry save error:", error);
-        }
-    };
-
     // Trigger physical browser download
     const triggerBrowserDownload = (pdfUrl: string, downloadName: string) => {
         const link = document.createElement("a");
@@ -251,38 +222,31 @@ export default function FloorPlanDownloadModal() {
         };
 
         try {
-            // 1. Submit to internal CMS enquiry endpoint
-            fetch("/api/enquiries/project", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    name: cleanName,
-                    email: cleanEmail,
-                    phone: cleanPhone,
-                    project: selectedProject,
-                    enquiryType: "floorplan_download",
-                    downloadedFile: pdfUrl,
-                    fileName: finalFileName,
-                    source: "Floor Plan Download",
-                    message: `Requested Floor Plan Download for ${selectedProject} (${finalFileName})`,
-                    consent: true,
-                    _formTime: formTimeRef.current,
-                }),
-            }).catch((err) => console.warn("CMS API submission background notice:", err));
+            // The enquiry API already handles the Firestore fallback.
+            submitEnquiry("project", {
+                name: cleanName,
+                email: cleanEmail,
+                phone: cleanPhone,
+                project: selectedProject,
+                enquiryType: "floorplan_download",
+                downloadedFile: pdfUrl,
+                fileName: finalFileName,
+                source: "Floor Plan Download",
+                message: `Requested Floor Plan Download for ${selectedProject} (${finalFileName})`,
+                consent: true,
+                _formTime: formTimeRef.current,
+            }, true).catch((err) => console.warn("CMS API submission background notice:", err));
 
-            // 2. Save directly to Firestore for 100% guarantee
-            saveToFirestore(leadPayload);
-
-            // 3. Push to MGM CRM
+            // Push to MGM CRM
             pushToCRM(leadPayload);
 
-            // 4. Push to Accelr
+            // Push to Accelr
             pushToAccelr(leadPayload);
 
-            // 5. Trigger download immediately
+            // Trigger download immediately
             triggerBrowserDownload(pdfUrl, finalFileName);
 
-            // 6. Show success UI
+            // Show success UI
             setIsSuccess(true);
             setTimeout(() => {
                 closeFloorPlanModal();

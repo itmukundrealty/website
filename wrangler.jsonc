@@ -8,6 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "analytics_engine_datasets": [
+    { "binding": "LEAD_EVENTS", "dataset": "mukund_leads" }
+  ],
   "images": {
     "binding": "IMAGES"
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { submitEnquiry } from "@/lib/submit-enquiry";
 import React from "react";
 import ThankYouModal from "./ThankYouModal";
 import { errorMessage } from "@/utils/errorMessage";
@@ -61,16 +62,10 @@ export default function ContactForm() {
         setStatus({ loading: true, error: null, success: false });
 
         try {
-            const response = await fetch("/api/enquiries/general", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    ...formData,
-                    _hp_company: honeypot,
-                    _formTime: formTimeRef.current,
-                }),
+            const response = await submitEnquiry("general", {
+                ...formData,
+                _hp_company: honeypot,
+                _formTime: formTimeRef.current,
             });
 
             if (!response.ok) {
