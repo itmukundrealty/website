@@ -32,7 +32,7 @@ export default function page() {
                 {/* <AmenitiesSection data={AMENITIES_DATA}  /> */}
                 <FeaturesSection features={FEATURES} heading="Curated Amenities" variant="left" completed={true} id="features" />
 <MapSection 
-    customMarkerImage="/icons/mapIcons/mukundSadanIcon.svg" 
+    customMarkerImage="/icons/mapIcons/sadanIcon.svg"
     data={MAP_DATA} 
     mainMarkerPosition={{ lat: 12.8765, lng: 74.8405 }} 
 />                <ExperienceSection titlePart1="Experiences that " titlePart2="Set the Standard" description="Testimonials from those who appreciate the uncompromising Mukund standard." />

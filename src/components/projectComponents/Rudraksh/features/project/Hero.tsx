@@ -34,7 +34,7 @@ interface FloorPlan {
   viewBoxWingA?: string;
   viewBoxWingB?: string;
   preserveAspectRatio?: string;
-  planImage: string;
+  planImage?: string;
   planImageWingA?: string;
   planImageWingB?: string;
   upperPlanImage?: string;
@@ -502,7 +502,7 @@ export function ProjectHero({
                         <picture className="contents">
                           {alternatePlan && <source srcSet={alternatePlan} />}
                           <img
-                            src={currentFloor.planImage}
+                            src={planImage}
                             alt={`${currentFloor.title} Plan`}
                             className="block max-w-full max-h-full object-contain select-none mix-blend-multiply pointer-events-none z-0"
                           />

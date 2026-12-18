@@ -483,7 +483,7 @@ export const floorData = [
   {
     title: "Upper Terrace Floor",
     viewBox: "0 0 384 720",
-    planImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperTerrace/floor.png",
+    planImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperterrace/floor.png",
     pdfPath: "/floorPlans/kedar/pdf/Mukund Realty - Kedar- Upper Terrace Floor - Floorplan.pdf",
     features: [
       "Infinity Swimming Pool",
@@ -494,13 +494,13 @@ export const floorData = [
     units: [
       {
         id: "U01",
-        unitImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperTerrace/2.png",
+        unitImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperterrace/2.png",
         path: "M121.5 241.5H23V177.75H121.5V241.5Z",
         details: { number: "Baby Pool", type: "", sqft: "", balconySqft: "", rooms: "", washrooms: "", floor: "" },
       },
       {
         id: "U02",
-        unitImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperTerrace/1.png",
+        unitImage: "/floorPlans/kedar/floorMapAndSpeceficMapImages/newupperterrace/1.png",
         path: "M121.5 177.5H23.5V22H338V181.75H206.875V207H121.5V177.5Z",
         details: { number: "Rooftop Infinity  Swimming Pool", type: "", sqft: "", balconySqft: "", rooms: "", washrooms: "", floor: "" },
       }

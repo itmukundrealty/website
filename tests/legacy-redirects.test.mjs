@@ -14,6 +14,9 @@ async function route(url) {
 
 test("legacy paths redirect directly to the preferred HTTPS host and preserve attribution", async () => {
   const paths = [
+    ["/index.html", "/"],
+    ["/mukund-sadan.html", "/mukund-sadan"],
+    ["/favicon.ico", "/icon.png"],
     ["/gokuldham.html", "/gokuldham"],
     ...[1, 2, 3, 4, 5].map(n => ["/sitemap" + n + ".xml", "/sitemap.xml"]),
   ];
@@ -28,7 +31,7 @@ test("legacy paths redirect directly to the preferred HTTPS host and preserve at
 });
 
 test("canonical paths do not loop and unrelated filenames stay untouched", async () => {
-  for (const path of ["/gokuldham", "/sitemap.xml", "/sitemap6.xml", "/gokuldhamXhtml", "/sitemap2Xxml", "/other.html"]) {
+  for (const path of ["/", "/mukund-sadan", "/icon.png", "/gokuldham", "/sitemap.xml", "/sitemap6.xml", "/gokuldhamXhtml", "/sitemap2Xxml", "/other.html"]) {
     const response = await route(www + path);
     assert.equal(response.headers.get("location"), null, path);
   }

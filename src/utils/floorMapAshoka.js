@@ -457,13 +457,13 @@ export const floorData = [
       },
       {
         id: "222",
-        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor2/203A.png",
+        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor2/203a.png",
         path: "M292.984 603V450.25H357V603H292.984Z",
         details: { number: "Shop Space No. 203A", sqft: "837 "},
       },
       {
         id: "223",
-        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor2/203B.png",
+        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor2/203b.png",
         path: "M359.125 603V450.25H423.141V603H359.125Z",
         details: { number: "Shop Space No. 203B", sqft: "837 "},
       },
@@ -493,7 +493,7 @@ export const floorData = [
       },
       {
         id: "302",
-        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor3/304b.png",
+        unitImage: "/floorPlans/ashoka/floorMapAndSpeceficMapImages/newfloor3/304b1.png",
         path: "M289.493 154.719V21.0234H365.531V154.719H289.493Z",
         details: { number: "Shop Space No. 304 B1", sqft: "970"},
       },

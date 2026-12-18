@@ -15,6 +15,21 @@ const nextConfig: NextConfig = {
     return [
       // Match these before the host redirect so old apex URLs need only one hop.
       {
+        source: "/index.html",
+        destination: "https://www.mukundmgmrealty.com/",
+        permanent: true,
+      },
+      {
+        source: "/mukund-sadan.html",
+        destination: "https://www.mukundmgmrealty.com/mukund-sadan",
+        permanent: true,
+      },
+      {
+        source: "/favicon.ico",
+        destination: "https://www.mukundmgmrealty.com/icon.png",
+        permanent: true,
+      },
+      {
         source: "/gokuldham.html",
         destination: "https://www.mukundmgmrealty.com/gokuldham",
         permanent: true,

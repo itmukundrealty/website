@@ -143,7 +143,6 @@ export const floorData = [
     viewBox: "-165 82 1060 592",
     viewBoxWingA: "-168 82 1096 602",
     viewBoxWingB: "-155 125 1050 520",
-    planImage: "/floorPlans/Rudrarsh/floorMapAndSpeceficMapImages/newfloor1/floor.png",
     planImageWingA: "/floorPlans/Rudrarsh/floorMapAndSpeceficMapImages/newfloor1/wing-a/floor.png",
     planImageWingB: "/floorPlans/Rudrarsh/floorMapAndSpeceficMapImages/newfloor1/wing-b/floor.png",
     pdfPath: "/floorPlans/Rudrarsh/pdf/Mukund Realty - Rudraksh - First Floor - Floorplan.pdf",
