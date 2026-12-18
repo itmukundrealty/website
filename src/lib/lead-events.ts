@@ -4,8 +4,10 @@ const engines = new Set(["google", "bing", "yahoo", "duckduckgo", "ecosia", "bra
 const channels = new Set(["direct", "organic", "referral", "paid", "campaign"]);
 const paths = new Set<string>([...INDEXABLE_PATHS, "/project-enquire"]);
 
+export const publicPage = (value: string) => paths.has(value) ? value : "/other";
+
 // Treat all attribution headers as untrusted. No IDs, form fields or raw URLs.
-export function leadPoint(request: Request, kind: "general" | "project" | "floorplan") {
+export function attributionFor(request: Request) {
   const { headers } = request;
   if (new URL(request.url).origin !== "https://www.mukundmgmrealty.com" ||
       headers.get("Sec-GPC") === "1" || headers.get("DNT") === "1") return;
@@ -17,10 +19,20 @@ export function leadPoint(request: Request, kind: "general" | "project" | "floor
   const path = headers.get("X-Lead-Landing") || "";
   const organic = channel === "organic" && engines.has(source);
   const valid = channels.has(channel) && (channel !== "organic" || organic);
-  const attribution = valid ? channel : "unknown";
   return {
-    indexes: [attribution],
-    blobs: [kind, attribution, organic ? source : "other", paths.has(path) ? path : "/other"],
+    channel: valid ? channel : "unknown",
+    source: organic ? source : "other",
+    landing: publicPage(path),
+  };
+}
+
+export function leadPoint(request: Request, kind: "general" | "project" | "floorplan") {
+  const attribution = attributionFor(request);
+  if (!attribution) return;
+  const { channel, source, landing } = attribution;
+  return {
+    indexes: [channel],
+    blobs: [kind, channel, source, landing],
     doubles: [1],
   };
 }

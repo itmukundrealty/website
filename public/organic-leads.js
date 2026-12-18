@@ -1,7 +1,9 @@
 // Runs before the delayed mobile React bundles. No form values enter this module.
 (() => {
+  const blocked = () => navigator.globalPrivacyControl || navigator.doNotTrack === "1" ||
+    window.doNotTrack === "1" || window["ga-disable-G-3DM88X5L1W"] === true;
   if (location.origin !== "https://www.mukundmgmrealty.com" ||
-      navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.mukundLeads) return;
+      blocked() || window.mukundLeads) return;
 
   const pages = new Set(document.currentScript.dataset.pages.split(","));
   const page = () => {
@@ -63,52 +65,54 @@
     touch();
   }
 
-  // Load the isolated Google tag only on an action, never on the initial page load.
-  const measurement = "G-3DM88X5L1W";
-  let loaded = false;
-  function tag() { window.mukundLayer.push(arguments); }
-  function event(name, form) {
+  // Only same-origin enum headers. No Google tag, ID, URL, referrer, or contact data.
+  let viewed;
+  let visibleSince = document.hidden ? performance.now() : 0;
+  function elapsed() {
+    const now = performance.now();
+    const ms = Math.min(1800000, Math.floor((now - visibleSince) / 100) * 100);
+    visibleSince = now;
+    return ms;
+  }
+  function report(name, current) {
+    if (blocked() || current === "/other" || document.hidden) return;
     const { channel, engine, landing } = touch();
-    const context = {
-      page_location: location.origin + page(), page_referrer: "", page_title: page(),
-      traffic_channel: channel, lead_source: channel === "organic" ? engine : channel,
-      landing_page: landing,
-      ...(channel === "organic" && { campaign_source: engine, campaign_medium: "organic" }),
-    };
-    if (!loaded) {
-      window.mukundLayer = [];
-      tag("consent", "default", {
-        analytics_storage: "denied", ad_storage: "denied",
-        ad_user_data: "denied", ad_personalization: "denied",
-      });
-      tag("set", "ads_data_redaction", true);
-      tag("js", new Date());
-      tag("config", measurement, {
-        ...context, send_page_view: false, allow_google_signals: false,
-        allow_ad_personalization_signals: false, allow_enhanced_conversions: false,
-      });
-      const script = document.createElement("script");
-      script.async = true;
-      script.referrerPolicy = "no-referrer";
-      script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurement + "&l=mukundLayer";
-      document.head.appendChild(script);
-      loaded = true;
+    void fetch("/api/analytics", {
+      method: "POST", mode: "same-origin", credentials: "omit",
+      referrerPolicy: "no-referrer", redirect: "error", keepalive: true,
+      headers: {
+        "X-Site-Event": name, "X-Lead-Channel": channel, "X-Lead-Engine": engine,
+        "X-Lead-Landing": landing, "X-Lead-Page": current,
+        "X-Visible-Ms": String(elapsed()),
+      },
+    }).catch(() => {});
+  }
+  function visit() {
+    if (blocked()) return;
+    const current = page();
+    // React also calls touch after hydration and on each Next.js transition.
+    if (!document.hidden && viewed !== location.pathname) {
+      viewed = location.pathname;
+      report("page_view", current);
     }
-    tag("event", name, { ...context, send_to: measurement, ...(form && { form_name: form }) });
+    return { ...touch(), current };
   }
   arrive();
-  window.mukundLeads = {
-    touch,
-    saved(kind) {
-      if (["general", "project", "floorplan"].includes(kind)) event("generate_lead", kind);
-    },
-  };
+  window.mukundLeads = { touch: visit };
+  document.addEventListener("visibilitychange", () => {
+    visibleSince = performance.now();
+    if (!document.hidden) visit();
+  });
+  window.addEventListener("pageshow", e => {
+    if (e.persisted) { viewed = undefined; visit(); }
+  });
   document.addEventListener("click", e => {
     const link = e.target.closest?.("a[href]");
-    if (link?.protocol === "tel:") event("phone_click");
+    if (link?.protocol === "tel:") report("phone_click", page());
     if (link?.protocol === "https:" &&
         ["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(link.hostname)) {
-      event("whatsapp_click");
+      report("whatsapp_click", page());
     }
   }, true);
+  visit();
 })();

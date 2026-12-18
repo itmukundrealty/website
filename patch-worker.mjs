@@ -154,12 +154,22 @@ if (!fs.readFileSync(workerJsPath, "utf8").includes("import { projectDocument }"
   fs.writeFileSync(workerJsPath, `import worker from "./open-next-worker.js";
 import { projectDocument } from "../project-cache.mjs";
 import { mobileDocument } from "../mobile-document.mjs";
+import { record, consume } from "../src/lib/ga4.ts";
 export * from "./open-next-worker.js";
 export default {
   ...worker,
+  queue: consume,
   async fetch(request, env, ctx) {
+    const path = new URL(request.url).pathname;
+    if (path === "/api/analytics") {
+      record(request, env, ctx);
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }
     const response = await projectDocument(request, ctx, ${JSON.stringify(buildId)},
       () => worker.fetch(request, env, ctx), caches.default);
+    if (request.method === "POST" && path.startsWith("/api/enquiries/")) {
+      record(request, env, ctx, response);
+    }
     return mobileDocument(request, response, ${JSON.stringify(bootstrap)});
   }
 };

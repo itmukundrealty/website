@@ -23,11 +23,18 @@ FORMAT JSON
 
 ## Cross-check Google Analytics
 
-In the [linked GA4 property](https://analytics.google.com/analytics/web/#/p524511923/realtime/overview), look for `generate_lead` with `form_name`, `traffic_channel`, `lead_source` and `landing_page`. The event is sent to stream G-3DM88X5L1W after a save acknowledgement. See [Google's event reference](https://developers.google.com/analytics/devguides/collection/ga4/reference/events#generate_lead). Custom parameters may require event-scoped custom dimensions to appear in standard reports.
+In the [linked GA4 property](https://analytics.google.com/analytics/web/#/a384423825p524511923/realtime/overview), use **Event count** and **Views**. Each eligible visible page navigation reports `page_view`. Dynamic paths use their section name. `phone_click` and `whatsapp_click` measure link clicks only. The site has no separate visit-booking form. Confirm visits with sales.
 
-`phone_click` and `whatsapp_click` are link clicks only. The site has no separate visit-booking form. Confirm visits with sales. Third-party chat frames, ad blockers, privacy settings and immediate navigation can limit browser events. Do not add GA4 and Cloudflare counts together.
+Only the website Worker reports [`generate_lead`](https://developers.google.com/analytics/devguides/collection/ga4/reference/events#generate_lead) after a saved enquiry. The event includes `form_name`, `traffic_channel`, `lead_source` and `landing_page`. Use event-scoped custom dimensions to break down these values. Browser settings, network errors, third-party chat frames and delivery failures can limit coverage. Use Analytics Engine as the saved-enquiry cross-check. Never add the two totals.
 
-The Google tag loads only after a tracked action. Google Analytics and advertising storage default to denied, with advertising personalization and Google signals disabled. The tag can send cookieless events. The site's tab storage contains only category values, a grouped landing page and a timestamp. The tracker skips previews, Global Privacy Control and Do Not Track.
+### Privacy and delivery
+
+* The browser sends allowed categories to the website. The event request omits credentials and referrer. The site does not load a Google Analytics script or create analytics cookies. The existing tab storage retains only attribution categories, a grouped landing page and a timestamp. Previews, Do Not Track, Global Privacy Control and the GA opt-out are skipped.
+* The Worker checks the production origin, page, event and attribution against allowlists. Only the sanitized event enters `mukund-site-ga4`. A separate queue consumer sends it to web stream G-3DM88X5L1W via [Measurement Protocol](https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference). It has no visitor request or form body. Advertising personalization and user data for ads are denied. Unsent messages expire after five minutes. The consumer does not retry delivery.
+* GA4 requires a client ID. A fresh random value is generated at delivery and discarded for each event. Use event totals and the supplied channel labels. User, session, engagement, geographic and built-in acquisition reports cannot reliably represent people or journeys in this implementation. A page title is a sanitized page path. Pre-deployment activity cannot be reconstructed.
+* Keep `GA4_API_SECRET` in the website repository's encrypted Actions secrets. The deploy step provisions the Worker secret after the public build. For rotation, create a replacement in the linked web stream, update the Actions secret, deploy and verify Realtime before retiring the old key. Never include it in a public variable, log, or client script.
+* For diagnostics, open a public page in Chrome, check the first-party POST to `/api/analytics`, then look for the matching path under Realtime. A 204 alone does not prove GA4 recorded the event. Do not send test enquiries in production.
+
 
 ## Compare search visibility
 

@@ -11,6 +11,14 @@
   "analytics_engine_datasets": [
     { "binding": "LEAD_EVENTS", "dataset": "mukund_leads" }
   ],
+  "queues": {
+    "producers": [
+      { "binding": "GA4_EVENTS", "queue": "mukund-site-ga4" }
+    ],
+    "consumers": [
+      { "queue": "mukund-site-ga4", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 0 }
+    ]
+  },
   "images": {
     "binding": "IMAGES"
   }
